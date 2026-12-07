@@ -20,7 +20,7 @@ public class OccupyTablesServiceImpl implements IOccupyTablesService {
       String currentUserRoleName,
       UUID currentUserShopId,
       UUID currentUserId) {
-        
+
     tableStatusChanger.change(
         request.getTableId(),
         TableStatusChanger.STATUS_OCCUPIED,
