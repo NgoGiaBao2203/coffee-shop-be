@@ -365,4 +365,24 @@
     )
   </select>
 
+  <!-- 26. Latest forecast run written by coffee-shop-ai, optionally only runs with the given status
+       (0 = running, 1 = success, 2 = failed) -->
+  <select id="findLatestForecastRun" resultType="coffee.api.dto.result.ForecastRunResult">
+    SELECT
+      r.forecast_run_id AS forecastRunId,
+      r.status AS status,
+      r.as_of AS asOf,
+      r.horizon_months AS horizonMonths,
+      r.series_count AS seriesCount,
+      r.error_message AS errorMessage,
+      r.started_at AS startedAt,
+      r.finished_at AS finishedAt
+    FROM forecast_runs r
+    <if test="status != null">
+      WHERE r.status = #{status}
+    </if>
+    ORDER BY r.started_at DESC
+    LIMIT 1
+  </select>
+
 </mapper>

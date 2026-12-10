@@ -1,5 +1,6 @@
 package coffee.api.mapper;
 
+import coffee.api.dto.result.ForecastRunResult;
 import coffee.api.dto.result.InvoiceResult;
 import java.util.UUID;
 import org.apache.ibatis.annotations.Mapper;
@@ -78,4 +79,6 @@ public interface CommonMapper {
       @Param("shopId") UUID shopId,
       @Param("currentUserRoleName") String currentUserRoleName,
       @Param("currentUserShopId") UUID currentUserShopId);
+
+  ForecastRunResult findLatestForecastRun(@Param("status") Integer status);
 }

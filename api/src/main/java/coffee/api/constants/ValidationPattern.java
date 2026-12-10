@@ -28,6 +28,10 @@ public final class ValidationPattern {
   // -
   public static final String SHOP_SEARCH = "^\\s*$|^[\\p{L}0-9\\s.,/&'#-]+$";
 
+  // ── Forecast fields ──────────────────────────────────────────────
+  // Blank is allowed. Allowed: UP, DOWN, STABLE or INSUFFICIENT_DATA (trends from coffee-shop-ai)
+  public static final String FORECAST_TREND = "^\\s*$|^(UP|DOWN|STABLE|INSUFFICIENT_DATA)$";
+
   // ── Staff / account fields ───────────────────────────────────────
   // Required. Allowed: ASCII letters (A-Z, a-z), digits (0-9), and symbols: . _ -
   public static final String USERNAME = "^[A-Za-z0-9._-]+$";

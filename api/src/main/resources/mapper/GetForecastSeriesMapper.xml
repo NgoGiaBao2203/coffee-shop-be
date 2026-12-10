@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="coffee.api.mapper.GetForecastSeriesMapper">
+
+  <!-- 1. Monthly actual and forecast revenue of one item, or of every item summed per month -->
+  <select id="getForecastSeries" resultType="coffee.api.dto.result.ForecastPointResult">
+    SELECT
+      p.month_start AS month,
+      p.kind AS kind,
+      SUM(p.revenue) AS revenue,
+      BOOL_OR(p.is_partial) AS isPartial
+    FROM monthly_points p
+    WHERE p.forecast_run_id = #{forecastRunId}
+
+    <!-- 2. A shop's rows, or the whole chain (shop_id NULL) when no shop is resolved -->
+    <choose>
+      <when test="shopId != null">
+        AND p.shop_id = #{shopId}
+      </when>
+      <otherwise>
+        AND p.shop_id IS NULL
+      </otherwise>
+    </choose>
+
+    <!-- 3. Restrict non-OWNER users to their assigned shop (never the whole chain) -->
+    <if test="currentUserRoleName != 'OWNER'">
+      AND p.shop_id = #{currentUserShopId}
+    </if>
+
+    <!-- 4. One item only when an item key is given (0 = actual, 1 = forecast) -->
+    <if test="itemKey != null and itemKey != ''">
+      AND p.item_key = #{itemKey}
+    </if>
+    GROUP BY p.month_start, p.kind
+    ORDER BY p.month_start ASC, p.kind ASC
+  </select>
+
+</mapper>

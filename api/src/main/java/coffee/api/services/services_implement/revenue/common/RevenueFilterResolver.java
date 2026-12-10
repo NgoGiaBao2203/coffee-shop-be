@@ -27,10 +27,28 @@ public class RevenueFilterResolver {
       String currentUserRoleName,
       UUID currentUserShopId,
       UUID currentUserId) {
+    return resolveTargetShopId(
+        requestedShopId,
+        currentUserRoleName,
+        currentUserShopId,
+        currentUserId,
+        "You do not have permission to access revenue");
+  }
+
+  /**
+   * Same shop rules for another screen built on revenue data (e.g. forecasts), with the message
+   * given to roles other than OWNER and MANAGER.
+   */
+  public UUID resolveTargetShopId(
+      UUID requestedShopId,
+      String currentUserRoleName,
+      UUID currentUserShopId,
+      UUID currentUserId,
+      String roleDeniedMessage) {
     UUID targetShopId = requestedShopId;
     if (!Roles.OWNER.getValue().equals(currentUserRoleName)) {
       if (!Roles.MANAGER.getValue().equals(currentUserRoleName)) {
-        throw new InvalidRequestException("You do not have permission to access revenue");
+        throw new InvalidRequestException(roleDeniedMessage);
       }
       if (currentUserShopId == null) {
         throw new InvalidRequestException(ErrorMessage.USER_NOT_ASSIGNED_TO_SHOP);

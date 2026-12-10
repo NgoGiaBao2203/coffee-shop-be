@@ -17,6 +17,8 @@ public final class ErrorMessage {
   public static final String SHOP_BRANCH_ACCESS_DENIED =
       "You do not have permission to access this shop branch";
   public static final String USER_NOT_ASSIGNED_TO_SHOP = "User is not assigned to any shop";
+  public static final String FORECAST_ACCESS_DENIED =
+      "You do not have permission to access revenue forecasts";
   public static final String MANAGER_NOT_ASSIGNED_TO_SHOP_BRANCH =
       "Manager is not assigned to any shop branch";
 
