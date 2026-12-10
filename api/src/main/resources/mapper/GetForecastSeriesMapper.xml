@@ -10,7 +10,18 @@
       p.month_start AS month,
       p.kind AS kind,
       SUM(p.revenue) AS revenue,
-      BOOL_OR(p.is_partial) AS isPartial
+      <choose>
+        <when test="itemKey != null and itemKey != ''">
+          BOOL_OR(p.is_partial) AS isPartial
+        </when>
+        <otherwise>
+          <!-- Every item summed: a drink first sold mid-month does not make the whole month
+               partial; only the first month with sales and the month still running are -->
+          BOOL_OR(p.is_partial)
+            AND (p.month_start = MIN(p.month_start) OVER (PARTITION BY p.kind)
+              OR p.month_start + INTERVAL '1 month' > #{asOf}) AS isPartial
+        </otherwise>
+      </choose>
     FROM monthly_points p
     WHERE p.forecast_run_id = #{forecastRunId}
 

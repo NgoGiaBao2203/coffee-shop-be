@@ -43,6 +43,8 @@ public class GetForecastSeriesServiceImplTest {
 
   private static final Integer SUCCESS = 1;
 
+  private static final LocalDate AS_OF = LocalDate.of(2026, 12, 1);
+
   @Mock private GetForecastSeriesMapper getForecastSeriesMapper;
   @Mock private CommonMapper commonMapper;
   @Mock private CreateInvoiceMapper createInvoiceMapper;
@@ -84,7 +86,7 @@ public class GetForecastSeriesServiceImplTest {
     run = new ForecastRunResult();
     run.setForecastRunId(runId);
     run.setStatus("1");
-    run.setAsOf(LocalDate.of(2026, 12, 1));
+    run.setAsOf(AS_OF);
     run.setFinishedAt(LocalDateTime.of(2026, 12, 1, 2, 0, 15));
   }
 
@@ -119,7 +121,7 @@ public class GetForecastSeriesServiceImplTest {
   private void stubSeries(
       String role, UUID target, String itemKey, List<ForecastPointResult> rows) {
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
-    when(getForecastSeriesMapper.getForecastSeries(runId, target, itemKey, role, shopId))
+    when(getForecastSeriesMapper.getForecastSeries(runId, AS_OF, target, itemKey, role, shopId))
         .thenReturn(rows);
   }
 
@@ -321,7 +323,7 @@ public class GetForecastSeriesServiceImplTest {
   @Test
   void process_PropagatesDataAccessException_WhenSeriesQueryFails_TC015() {
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
-    when(getForecastSeriesMapper.getForecastSeries(runId, null, null, "OWNER", shopId))
+    when(getForecastSeriesMapper.getForecastSeries(runId, AS_OF, null, null, "OWNER", shopId))
         .thenThrow(new DataAccessException("db down") {});
 
     assertThrows(DataAccessException.class, () -> process("OWNER"));

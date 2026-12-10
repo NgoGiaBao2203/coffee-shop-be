@@ -59,7 +59,12 @@ public class GetForecastSeriesServiceImpl implements IGetForecastSeriesService {
     // 3. Get monthly actual and forecast revenue of the item (or of every item summed)
     List<ForecastPointResult> points =
         getForecastSeriesMapper.getForecastSeries(
-            run.getForecastRunId(), targetShopId, itemKey, currentUserRoleName, currentUserShopId);
+            run.getForecastRunId(),
+            run.getAsOf(),
+            targetShopId,
+            itemKey,
+            currentUserRoleName,
+            currentUserShopId);
     if (points == null) {
       points = Collections.emptyList();
     }
