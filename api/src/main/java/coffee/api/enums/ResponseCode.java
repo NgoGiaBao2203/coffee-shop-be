@@ -19,7 +19,8 @@ public enum ResponseCode {
   USERNAME_OR_PASSWORD_INCORRECT("ER009"),
   ACCOUNT_DISABLE("ER010"),
   // ── Server errors ────────────────────────────────────────────────
-  INTERNAL_SERVER_ERROR("ER500");
+  INTERNAL_SERVER_ERROR("ER500"),
+  SERVICE_UNAVAILABLE("ER503");
 
   private final String code;
 

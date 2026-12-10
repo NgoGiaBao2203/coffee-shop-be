@@ -49,5 +49,13 @@ public final class ErrorMessage {
   public static final String NEW_PASSWORD_SAME_AS_CURRENT =
       "New password must be different from current password";
 
+  // ── Forecast ────────────────────────────────────────────────────
+  public static final String FORECAST_RUN_OWNER_ONLY = "Only the owner can refresh the forecast";
+  public static final String FORECAST_RUN_IN_PROGRESS = "A forecast run is already in progress";
+  public static final String FORECAST_RUN_TOO_SOON =
+      "The forecast was refreshed less than 30 minutes ago, please try again later";
+  public static final String AI_SERVICE_UNAVAILABLE =
+      "The forecast service is unavailable, please try again later";
+
   private ErrorMessage() {}
 }

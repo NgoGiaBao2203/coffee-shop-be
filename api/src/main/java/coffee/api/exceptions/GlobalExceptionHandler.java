@@ -203,6 +203,24 @@ public class GlobalExceptionHandler {
         .body(ErrorApiResponse.of(ResponseCode.INVALID_REQUEST, ex.getMessage()));
   }
 
+  @ExceptionHandler(ForecastRunConflictException.class)
+  public ResponseEntity<ErrorApiResponse> handleForecastRunConflictException(
+      ForecastRunConflictException ex) {
+    log.warn("Forecast run refused: {}", ex.getMessage());
+    return ResponseEntity.status(HttpStatus.CONFLICT)
+        .body(ErrorApiResponse.of(ResponseCode.CONFLICT, ex.getMessage()));
+  }
+
+  @ExceptionHandler(AiServiceUnavailableException.class)
+  public ResponseEntity<ErrorApiResponse> handleAiServiceUnavailableException(
+      AiServiceUnavailableException ex) {
+    log.error("AI service unavailable: {}", ex.getMessage(), ex.getCause());
+    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+        .body(
+            ErrorApiResponse.of(
+                ResponseCode.SERVICE_UNAVAILABLE, ErrorMessage.AI_SERVICE_UNAVAILABLE));
+  }
+
   @ExceptionHandler(InvalidRequestWithErrorDetailsException.class)
   public ResponseEntity<ErrorApiResponse> handleInvalidRequestWithDetails(
       InvalidRequestWithErrorDetailsException ex) {

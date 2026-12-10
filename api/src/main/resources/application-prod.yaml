@@ -50,6 +50,11 @@ app:
     allowed-headers:
       - "*"
     allow-credentials: true
+  # AI forecast service; empty values leave the app running and only the refresh fails (503)
+  ai:
+    base-url: ${AI_BASE_URL:}
+    api-key: ${AI_API_KEY:}
+    schedule-cron: ${AI_SCHEDULE_CRON:0 0 2-23 * * *}
 
 storage:
   supabase:

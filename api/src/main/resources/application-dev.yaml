@@ -54,6 +54,13 @@ app:
     allowed-headers:
       - "*"
     allow-credentials: true
+  # AI forecast service (coffee-shop-ai); AI_API_KEY = the AI service's API_KEY
+  ai:
+    base-url: ${AI_BASE_URL:http://localhost:8000}
+    # Dev key, same as API_KEY in coffee-shop-ai/.env.example; production sets its own key
+    api-key: ${AI_API_KEY:0a1ca4f0a2fb0ac871b5b0d7e23082193f7a594308ca1875c4393af13eaf5d9a}
+    # Hourly from 02:00 to 23:00 (Vietnam time): starts the run once a month, catches up missed ones; "-" turns it off
+    schedule-cron: ${AI_SCHEDULE_CRON:0 0 2-23 * * *}
 
 storage:
   supabase:
