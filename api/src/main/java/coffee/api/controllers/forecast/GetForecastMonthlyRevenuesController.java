@@ -1,10 +1,10 @@
 package coffee.api.controllers.forecast;
 
 import coffee.api.constants.Authority;
-import coffee.api.dto.request.forecast.SearchForecastSeriesRequest;
-import coffee.api.dto.response.forecast.GetForecastSeriesResponse;
+import coffee.api.dto.request.forecast.SearchForecastMonthlyRevenuesRequest;
+import coffee.api.dto.response.forecast.GetForecastMonthlyRevenuesResponse;
 import coffee.api.security.CustomUserDetail;
-import coffee.api.services.services_interface.forecast.IGetForecastSeriesService;
+import coffee.api.services.services_interface.forecast.IGetForecastMonthlyRevenuesService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,16 +15,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-public class GetForecastSeriesController {
+public class GetForecastMonthlyRevenuesController {
 
-  private final IGetForecastSeriesService getForecastSeriesService;
+  private final IGetForecastMonthlyRevenuesService getForecastMonthlyRevenuesService;
 
-  @PostMapping("forecasts/series")
+  @PostMapping("forecasts/monthly-revenues")
   @PreAuthorize(Authority.OWNER_OR_MANAGER)
-  public GetForecastSeriesResponse getForecastSeries(
+  public GetForecastMonthlyRevenuesResponse getForecastMonthlyRevenues(
       @AuthenticationPrincipal CustomUserDetail customUserDetail,
-      @RequestBody @Valid SearchForecastSeriesRequest request) {
-    return getForecastSeriesService.process(
+      @RequestBody @Valid SearchForecastMonthlyRevenuesRequest request) {
+    return getForecastMonthlyRevenuesService.process(
         request,
         customUserDetail.getRoleName(),
         customUserDetail.getShopId(),

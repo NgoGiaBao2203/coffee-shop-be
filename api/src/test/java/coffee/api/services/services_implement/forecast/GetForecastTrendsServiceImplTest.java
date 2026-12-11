@@ -54,7 +54,7 @@ public class GetForecastTrendsServiceImplTest {
   private SearchForecastTrendsRequest request;
   private ForecastRunResult run;
   private ForecastTrendResult sample;
-  private UUID runId;
+  private UUID forecastRunId;
   private UUID shopId;
   private UUID otherShopId;
   private UUID userId;
@@ -77,14 +77,14 @@ public class GetForecastTrendsServiceImplTest {
             getForecastTrendsMapper,
             commonMapper,
             new RevenueFilterResolver(new InvoiceValidator(createInvoiceMapper, commonMapper)));
-    runId = UUID.fromString("00000000-0000-0000-0000-000000000801");
+    forecastRunId = UUID.fromString("00000000-0000-0000-0000-000000000801");
     shopId = UUID.fromString("00000000-0000-0000-0000-000000000802");
     otherShopId = UUID.fromString("00000000-0000-0000-0000-000000000803");
     userId = UUID.fromString("00000000-0000-0000-0000-000000000804");
     request = new SearchForecastTrendsRequest();
 
     run = new ForecastRunResult();
-    run.setForecastRunId(runId);
+    run.setForecastRunId(forecastRunId);
     run.setStatus("1");
     run.setAsOf(LocalDate.of(2026, 12, 1));
     run.setFinishedAt(LocalDateTime.of(2026, 12, 1, 2, 0, 15));
@@ -92,7 +92,7 @@ public class GetForecastTrendsServiceImplTest {
     sample = new ForecastTrendResult();
     sample.setShopId(shopId);
     sample.setShopName("Coffee Shop - Chi nhánh 1");
-    sample.setItemKey("latte");
+    sample.setDrinkKey("latte");
     sample.setDrinkName("Latte");
     sample.setTrend("DOWN");
     sample.setChangePct(new BigDecimal("-18.40"));
@@ -114,11 +114,11 @@ public class GetForecastTrendsServiceImplTest {
   private void stubTrends(String role, UUID target, long count, List<ForecastTrendResult> rows) {
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
     when(getForecastTrendsMapper.countForecastTrendsFiltered(
-            runId, target, null, null, role, shopId))
+            forecastRunId, target, null, null, role, shopId))
         .thenReturn(count);
     if (count > 0) {
       when(getForecastTrendsMapper.getForecastTrendsFiltered(
-              runId, target, null, null, "changePct", "ASC", 10, 0, role, shopId))
+              forecastRunId, target, null, null, "changePct", "ASC", 10, 0, role, shopId))
           .thenReturn(rows);
     }
   }
@@ -158,7 +158,7 @@ public class GetForecastTrendsServiceImplTest {
 
     assertEquals("S0001", response.getCode());
     assertEquals("Get forecast trends successfully", response.getMessage());
-    assertEquals(runId, response.getForecastRunId());
+    assertEquals(forecastRunId, response.getForecastRunId());
     assertEquals(LocalDate.of(2026, 12, 1), response.getAsOf());
     assertEquals(LocalDateTime.of(2026, 12, 1, 2, 0, 15), response.getLastUpdatedAt());
     assertEquals("DOWN", response.getItems().getFirst().getTrend());
@@ -190,7 +190,7 @@ public class GetForecastTrendsServiceImplTest {
 
     assertEquals(1, response.getItems().size());
     verify(getForecastTrendsMapper)
-        .countForecastTrendsFiltered(runId, shopId, null, null, "MANAGER", shopId);
+        .countForecastTrendsFiltered(forecastRunId, shopId, null, null, "MANAGER", shopId);
   }
 
   @ParameterizedTest
@@ -220,7 +220,7 @@ public class GetForecastTrendsServiceImplTest {
 
     assertEquals("No forecast trends found", response.getMessage());
     assertTrue(response.getItems().isEmpty());
-    assertEquals(runId, response.getForecastRunId());
+    assertEquals(forecastRunId, response.getForecastRunId());
     verifyNoTrendQuery();
   }
 
@@ -234,10 +234,10 @@ public class GetForecastTrendsServiceImplTest {
     request.setSize(5);
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
     when(getForecastTrendsMapper.countForecastTrendsFiltered(
-            runId, null, "UP", "latte", "OWNER", shopId))
+            forecastRunId, null, "UP", "latte", "OWNER", shopId))
         .thenReturn(6L);
     when(getForecastTrendsMapper.getForecastTrendsFiltered(
-            runId, null, "UP", "latte", "drinkName", "DESC", 5, 5, "OWNER", shopId))
+            forecastRunId, null, "UP", "latte", "drinkName", "DESC", 5, 5, "OWNER", shopId))
         .thenReturn(List.of(sample));
 
     var response = process("OWNER");
@@ -322,7 +322,7 @@ public class GetForecastTrendsServiceImplTest {
   void process_PropagatesDataAccessException_WhenCountFails_TC013() {
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
     when(getForecastTrendsMapper.countForecastTrendsFiltered(
-            runId, null, null, null, "OWNER", shopId))
+            forecastRunId, null, null, null, "OWNER", shopId))
         .thenThrow(new DataAccessException("db down") {});
 
     assertThrows(DataAccessException.class, () -> process("OWNER"));

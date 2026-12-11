@@ -373,7 +373,7 @@
       r.status AS status,
       r.as_of AS asOf,
       r.horizon_months AS horizonMonths,
-      r.series_count AS seriesCount,
+      r.trend_count AS trendCount,
       r.error_message AS errorMessage,
       r.started_at AS startedAt,
       r.finished_at AS finishedAt

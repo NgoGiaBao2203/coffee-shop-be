@@ -1,7 +1,7 @@
 package coffee.api.dto.response.forecast;
 
 import coffee.api.dto.response.base_response.BaseApiResponse;
-import coffee.api.dto.result.ForecastPointResult;
+import coffee.api.dto.result.ForecastMonthlyRevenueResult;
 import coffee.api.dto.result.ForecastRunResult;
 import coffee.api.enums.ResponseCode;
 import coffee.api.utils.MdcUtil;
@@ -27,26 +27,26 @@ import lombok.experimental.SuperBuilder;
   "asOf",
   "lastUpdatedAt",
   "shopId",
-  "itemKey",
+  "drinkKey",
   "items"
 })
-public class GetForecastSeriesResponse extends BaseApiResponse {
+public class GetForecastMonthlyRevenuesResponse extends BaseApiResponse {
   private UUID forecastRunId;
   private LocalDate asOf;
   private LocalDateTime lastUpdatedAt;
   private UUID shopId;
-  private String itemKey;
-  private List<ForecastPointResult> items;
+  private String drinkKey;
+  private List<ForecastMonthlyRevenueResult> items;
 
   /** {@code run} is the latest successful forecast run, or null when none exists yet. */
-  public static GetForecastSeriesResponse of(
+  public static GetForecastMonthlyRevenuesResponse of(
       ResponseCode responseCode,
       String message,
       ForecastRunResult run,
       UUID shopId,
-      String itemKey,
-      List<ForecastPointResult> items) {
-    return GetForecastSeriesResponse.builder()
+      String drinkKey,
+      List<ForecastMonthlyRevenueResult> items) {
+    return GetForecastMonthlyRevenuesResponse.builder()
         .code(responseCode.getCode())
         .message(message)
         .traceId(MdcUtil.getTraceId())
@@ -54,7 +54,7 @@ public class GetForecastSeriesResponse extends BaseApiResponse {
         .asOf(run != null ? run.getAsOf() : null)
         .lastUpdatedAt(run != null ? run.getFinishedAt() : null)
         .shopId(shopId)
-        .itemKey(itemKey)
+        .drinkKey(drinkKey)
         .items(items)
         .build();
   }

@@ -51,10 +51,10 @@ public class ForecastAiClient {
     } catch (ResourceAccessException ex) {
       throw new AiServiceUnavailableException("AI service can not be reached", ex);
     }
-    if (run == null || run.getRunId() == null) {
+    if (run == null || run.getForecastRunId() == null) {
       throw new AiServiceUnavailableException("AI service returned no run id");
     }
-    log.info("Forecast run {} started (as of {})", run.getRunId(), run.getAsOf());
+    log.info("Forecast run {} started (as of {})", run.getForecastRunId(), run.getAsOf());
     return run;
   }
 }

@@ -6,16 +6,16 @@ import static org.mockito.Mockito.*;
 
 import coffee.api.constants.ErrorMessage;
 import coffee.api.constants.ValidationMessage;
-import coffee.api.dto.request.forecast.SearchForecastSeriesRequest;
-import coffee.api.dto.response.forecast.GetForecastSeriesResponse;
-import coffee.api.dto.result.ForecastPointResult;
+import coffee.api.dto.request.forecast.SearchForecastMonthlyRevenuesRequest;
+import coffee.api.dto.response.forecast.GetForecastMonthlyRevenuesResponse;
+import coffee.api.dto.result.ForecastMonthlyRevenueResult;
 import coffee.api.dto.result.ForecastRunResult;
 import coffee.api.enums.Roles;
 import coffee.api.exceptions.DataNotFoundException;
 import coffee.api.exceptions.InvalidRequestException;
 import coffee.api.mapper.CommonMapper;
 import coffee.api.mapper.CreateInvoiceMapper;
-import coffee.api.mapper.GetForecastSeriesMapper;
+import coffee.api.mapper.GetForecastMonthlyRevenuesMapper;
 import coffee.api.services.services_implement.invoice.common.InvoiceValidator;
 import coffee.api.services.services_implement.revenue.common.RevenueFilterResolver;
 import jakarta.validation.Validation;
@@ -39,22 +39,22 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessException;
 
 @ExtendWith(MockitoExtension.class)
-public class GetForecastSeriesServiceImplTest {
+public class GetForecastMonthlyRevenuesServiceImplTest {
 
   private static final Integer SUCCESS = 1;
 
   private static final LocalDate AS_OF = LocalDate.of(2026, 12, 1);
 
-  @Mock private GetForecastSeriesMapper getForecastSeriesMapper;
+  @Mock private GetForecastMonthlyRevenuesMapper getForecastMonthlyRevenuesMapper;
   @Mock private CommonMapper commonMapper;
   @Mock private CreateInvoiceMapper createInvoiceMapper;
 
   private static ValidatorFactory validatorFactory;
   private static Validator validator;
-  private GetForecastSeriesServiceImpl service;
-  private SearchForecastSeriesRequest request;
+  private GetForecastMonthlyRevenuesServiceImpl service;
+  private SearchForecastMonthlyRevenuesRequest request;
   private ForecastRunResult run;
-  private UUID runId;
+  private UUID forecastRunId;
   private UUID shopId;
   private UUID otherShopId;
   private UUID userId;
@@ -73,18 +73,18 @@ public class GetForecastSeriesServiceImplTest {
   @BeforeEach
   void setUp() {
     service =
-        new GetForecastSeriesServiceImpl(
-            getForecastSeriesMapper,
+        new GetForecastMonthlyRevenuesServiceImpl(
+            getForecastMonthlyRevenuesMapper,
             commonMapper,
             new RevenueFilterResolver(new InvoiceValidator(createInvoiceMapper, commonMapper)));
-    runId = UUID.fromString("00000000-0000-0000-0000-000000000901");
+    forecastRunId = UUID.fromString("00000000-0000-0000-0000-000000000901");
     shopId = UUID.fromString("00000000-0000-0000-0000-000000000902");
     otherShopId = UUID.fromString("00000000-0000-0000-0000-000000000903");
     userId = UUID.fromString("00000000-0000-0000-0000-000000000904");
-    request = new SearchForecastSeriesRequest();
+    request = new SearchForecastMonthlyRevenuesRequest();
 
     run = new ForecastRunResult();
-    run.setForecastRunId(runId);
+    run.setForecastRunId(forecastRunId);
     run.setStatus("1");
     run.setAsOf(AS_OF);
     run.setFinishedAt(LocalDateTime.of(2026, 12, 1, 2, 0, 15));
@@ -94,21 +94,22 @@ public class GetForecastSeriesServiceImplTest {
   // HELPER STUB & VERIFY METHODS
   // =========================================================================
 
-  private ForecastPointResult point(int month, String kind, String revenue, boolean partial) {
-    ForecastPointResult point = new ForecastPointResult();
-    point.setMonth(LocalDate.of(2026, month, 1));
-    point.setKind(kind);
-    point.setRevenue(new BigDecimal(revenue));
-    point.setIsPartial(partial);
-    return point;
+  private ForecastMonthlyRevenueResult monthlyRevenue(
+      int month, String valueType, String revenue, boolean partial) {
+    ForecastMonthlyRevenueResult monthlyRevenue = new ForecastMonthlyRevenueResult();
+    monthlyRevenue.setMonthStart(LocalDate.of(2026, month, 1));
+    monthlyRevenue.setValueType(valueType);
+    monthlyRevenue.setRevenue(new BigDecimal(revenue));
+    monthlyRevenue.setIsPartial(partial);
+    return monthlyRevenue;
   }
 
-  private List<ForecastPointResult> chartPoints() {
+  private List<ForecastMonthlyRevenueResult> chartMonthlyRevenues() {
     return new ArrayList<>(
         List.of(
-            point(11, "0", "4120000.00", false),
-            point(12, "0", "1500000.00", true),
-            point(12, "1", "3380000.00", false)));
+            monthlyRevenue(11, "0", "4120000.00", false),
+            monthlyRevenue(12, "0", "1500000.00", true),
+            monthlyRevenue(12, "1", "3380000.00", false)));
   }
 
   private void stubShopPermission(UUID shop, String role) {
@@ -118,14 +119,15 @@ public class GetForecastSeriesServiceImplTest {
     }
   }
 
-  private void stubSeries(
-      String role, UUID target, String itemKey, List<ForecastPointResult> rows) {
+  private void stubMonthlyRevenues(
+      String role, UUID target, String drinkKey, List<ForecastMonthlyRevenueResult> rows) {
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
-    when(getForecastSeriesMapper.getForecastSeries(runId, AS_OF, target, itemKey, role, shopId))
+    when(getForecastMonthlyRevenuesMapper.getForecastMonthlyRevenues(
+            forecastRunId, AS_OF, target, drinkKey, role, shopId))
         .thenReturn(rows);
   }
 
-  private GetForecastSeriesResponse process(String role) {
+  private GetForecastMonthlyRevenuesResponse process(String role) {
     return service.process(request, role, shopId, userId);
   }
 
@@ -147,21 +149,21 @@ public class GetForecastSeriesServiceImplTest {
   // =========================================================================
 
   @Test
-  void process_Success_LabelsKinds_WhenOwnerRequestsWholeChain_TC001() {
-    stubSeries("OWNER", null, null, chartPoints());
+  void process_Success_LabelsValueTypes_WhenOwnerRequestsWholeChain_TC001() {
+    stubMonthlyRevenues("OWNER", null, null, chartMonthlyRevenues());
 
     var response = process("OWNER");
 
     assertEquals("S0001", response.getCode());
-    assertEquals("Get forecast series successfully", response.getMessage());
-    assertEquals(runId, response.getForecastRunId());
+    assertEquals("Get forecast monthly revenues successfully", response.getMessage());
+    assertEquals(forecastRunId, response.getForecastRunId());
     assertEquals(LocalDate.of(2026, 12, 1), response.getAsOf());
     assertEquals(LocalDateTime.of(2026, 12, 1, 2, 0, 15), response.getLastUpdatedAt());
     assertNull(response.getShopId());
-    assertNull(response.getItemKey());
+    assertNull(response.getDrinkKey());
     assertEquals(
         List.of("ACTUAL", "ACTUAL", "FORECAST"),
-        response.getItems().stream().map(ForecastPointResult::getKind).toList());
+        response.getItems().stream().map(ForecastMonthlyRevenueResult::getValueType).toList());
     assertTrue(response.getItems().get(1).getIsPartial());
     verify(commonMapper, never()).checkShopExisted(any());
   }
@@ -169,14 +171,14 @@ public class GetForecastSeriesServiceImplTest {
   @Test
   void process_Success_WhenOwnerRequestsOneItemOfAShop_TC002() {
     request.setShopId(otherShopId);
-    request.setItemKey("latte");
+    request.setDrinkKey("latte");
     stubShopPermission(otherShopId, "OWNER");
-    stubSeries("OWNER", otherShopId, "latte", chartPoints());
+    stubMonthlyRevenues("OWNER", otherShopId, "latte", chartMonthlyRevenues());
 
     var response = process("OWNER");
 
     assertEquals(otherShopId, response.getShopId());
-    assertEquals("latte", response.getItemKey());
+    assertEquals("latte", response.getDrinkKey());
     assertEquals(3, response.getItems().size());
   }
 
@@ -185,7 +187,7 @@ public class GetForecastSeriesServiceImplTest {
   void process_Success_UsesAssignedShop_WhenManagerRequestsAnyShop_TC003(String requested) {
     request.setShopId("other".equals(requested) ? otherShopId : null);
     stubShopPermission(shopId, "MANAGER");
-    stubSeries("MANAGER", shopId, null, chartPoints());
+    stubMonthlyRevenues("MANAGER", shopId, null, chartMonthlyRevenues());
 
     var response = process("MANAGER");
 
@@ -195,33 +197,33 @@ public class GetForecastSeriesServiceImplTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"  Cà Phê   Sữa ", "CÀ PHÊ SỮA", "cà phê sữa"})
-  void process_Success_NormalizesItemKeyLikeTheAiService_TC004(String itemKey) {
-    request.setItemKey(itemKey);
-    stubSeries("OWNER", null, "cà phê sữa", chartPoints());
+  void process_Success_NormalizesDrinkKeyLikeTheAiService_TC004(String drinkKey) {
+    request.setDrinkKey(drinkKey);
+    stubMonthlyRevenues("OWNER", null, "cà phê sữa", chartMonthlyRevenues());
 
     var response = process("OWNER");
 
-    assertEquals("cà phê sữa", response.getItemKey());
+    assertEquals("cà phê sữa", response.getDrinkKey());
   }
 
   @Test
   void process_Success_NormalizesDecomposedVietnameseToNfc_TC005() {
-    request.setItemKey("Cà phê");
-    stubSeries("OWNER", null, "cà phê", chartPoints());
+    request.setDrinkKey("Cà phê");
+    stubMonthlyRevenues("OWNER", null, "cà phê", chartMonthlyRevenues());
 
     var response = process("OWNER");
 
-    assertEquals("cà phê", response.getItemKey());
+    assertEquals("cà phê", response.getDrinkKey());
   }
 
   @Test
-  void process_Success_TreatsBlankItemKeyAsEveryItem_TC006() {
-    request.setItemKey("   ");
-    stubSeries("OWNER", null, null, chartPoints());
+  void process_Success_TreatsBlankDrinkKeyAsEveryItem_TC006() {
+    request.setDrinkKey("   ");
+    stubMonthlyRevenues("OWNER", null, null, chartMonthlyRevenues());
 
     var response = process("OWNER");
 
-    assertNull(response.getItemKey());
+    assertNull(response.getDrinkKey());
   }
 
   @ParameterizedTest
@@ -237,38 +239,39 @@ public class GetForecastSeriesServiceImplTest {
     assertEquals("No forecast is available yet", response.getMessage());
     assertNull(response.getForecastRunId());
     assertTrue(response.getItems().isEmpty());
-    verifyNoInteractions(getForecastSeriesMapper);
+    verifyNoInteractions(getForecastMonthlyRevenuesMapper);
   }
 
   @Test
-  void process_Success_ReturnsEmpty_WhenItemHasNoPoints_TC008() {
-    request.setItemKey("bạc xỉu");
-    stubSeries("OWNER", null, "bạc xỉu", List.of());
+  void process_Success_ReturnsEmpty_WhenDrinkHasNoMonthlyRevenues_TC008() {
+    request.setDrinkKey("bạc xỉu");
+    stubMonthlyRevenues("OWNER", null, "bạc xỉu", List.of());
 
     var response = process("OWNER");
 
-    assertEquals("No forecast series found", response.getMessage());
+    assertEquals("No forecast monthly revenues found", response.getMessage());
     assertTrue(response.getItems().isEmpty());
-    assertEquals(runId, response.getForecastRunId());
+    assertEquals(forecastRunId, response.getForecastRunId());
   }
 
   @Test
   void process_Success_ReturnsEmptyList_WhenMapperReturnsNull_TC009() {
-    stubSeries("OWNER", null, null, null);
+    stubMonthlyRevenues("OWNER", null, null, null);
 
     var response = process("OWNER");
 
     assertTrue(response.getItems().isEmpty());
-    assertEquals("No forecast series found", response.getMessage());
+    assertEquals("No forecast monthly revenues found", response.getMessage());
   }
 
   @Test
-  void process_Success_KeepsRawKind_WhenKindIsUnknown_TC010() {
-    stubSeries("OWNER", null, null, new ArrayList<>(List.of(point(1, "7", "1.00", false))));
+  void process_Success_KeepsRawValueType_WhenValueTypeIsUnknown_TC010() {
+    stubMonthlyRevenues(
+        "OWNER", null, null, new ArrayList<>(List.of(monthlyRevenue(1, "7", "1.00", false))));
 
     var response = process("OWNER");
 
-    assertEquals("7", response.getItems().getFirst().getKind());
+    assertEquals("7", response.getItems().getFirst().getValueType());
   }
 
   // =========================================================================
@@ -281,7 +284,7 @@ public class GetForecastSeriesServiceImplTest {
 
     assertEquals("You do not have permission to access revenue forecasts", ex.getMessage());
     verify(commonMapper, never()).findLatestForecastRun(any());
-    verifyNoInteractions(getForecastSeriesMapper);
+    verifyNoInteractions(getForecastMonthlyRevenuesMapper);
   }
 
   @Test
@@ -291,7 +294,7 @@ public class GetForecastSeriesServiceImplTest {
             InvalidRequestException.class, () -> service.process(request, "MANAGER", null, userId));
 
     assertEquals(ErrorMessage.USER_NOT_ASSIGNED_TO_SHOP, ex.getMessage());
-    verifyNoInteractions(getForecastSeriesMapper);
+    verifyNoInteractions(getForecastMonthlyRevenuesMapper);
   }
 
   @Test
@@ -302,7 +305,7 @@ public class GetForecastSeriesServiceImplTest {
     var ex = assertThrows(DataNotFoundException.class, () -> process("OWNER"));
 
     assertEquals(otherShopId, ex.getId());
-    verifyNoInteractions(getForecastSeriesMapper);
+    verifyNoInteractions(getForecastMonthlyRevenuesMapper);
   }
 
   @Test
@@ -313,7 +316,7 @@ public class GetForecastSeriesServiceImplTest {
     var ex = assertThrows(InvalidRequestException.class, () -> process("MANAGER"));
 
     assertEquals(ErrorMessage.SHOP_ACCESS_DENIED, ex.getMessage());
-    verifyNoInteractions(getForecastSeriesMapper);
+    verifyNoInteractions(getForecastMonthlyRevenuesMapper);
   }
 
   // =========================================================================
@@ -321,9 +324,10 @@ public class GetForecastSeriesServiceImplTest {
   // =========================================================================
 
   @Test
-  void process_PropagatesDataAccessException_WhenSeriesQueryFails_TC015() {
+  void process_PropagatesDataAccessException_WhenMonthlyRevenuesQueryFails_TC015() {
     when(commonMapper.findLatestForecastRun(SUCCESS)).thenReturn(run);
-    when(getForecastSeriesMapper.getForecastSeries(runId, AS_OF, null, null, "OWNER", shopId))
+    when(getForecastMonthlyRevenuesMapper.getForecastMonthlyRevenues(
+            forecastRunId, AS_OF, null, null, "OWNER", shopId))
         .thenThrow(new DataAccessException("db down") {});
 
     assertThrows(DataAccessException.class, () -> process("OWNER"));
@@ -335,8 +339,8 @@ public class GetForecastSeriesServiceImplTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"latte", "Cà phê sữa đá", "Trà đào (L)", "Bánh mì & cà phê", ""})
-  void requestValidation_Success_WhenItemKeyIsTextOrBlank_TC016(String itemKey) {
-    request.setItemKey(itemKey);
+  void requestValidation_Success_WhenDrinkKeyIsTextOrBlank_TC016(String drinkKey) {
+    request.setDrinkKey(drinkKey);
 
     assertRequestValid();
   }
@@ -351,18 +355,18 @@ public class GetForecastSeriesServiceImplTest {
   // =========================================================================
 
   @Test
-  void requestValidation_ReportsSizeMax_WhenItemKeyIsTooLong_TC018() {
-    request.setItemKey("a".repeat(101));
+  void requestValidation_ReportsSizeMax_WhenDrinkKeyIsTooLong_TC018() {
+    request.setDrinkKey("a".repeat(101));
 
-    assertSingleViolation("itemKey", ValidationMessage.SIZE_MAX);
+    assertSingleViolation("drinkKey", ValidationMessage.SIZE_MAX);
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"latte%", "<script>", "latte;drop", "trà_sữa"})
-  void requestValidation_ReportsSpecialCharacters_WhenItemKeyHasForbiddenSymbol_TC019(
-      String itemKey) {
-    request.setItemKey(itemKey);
+  void requestValidation_ReportsSpecialCharacters_WhenDrinkKeyHasForbiddenSymbol_TC019(
+      String drinkKey) {
+    request.setDrinkKey(drinkKey);
 
-    assertSingleViolation("itemKey", ValidationMessage.SPECIAL_CHARACTERS);
+    assertSingleViolation("drinkKey", ValidationMessage.SPECIAL_CHARACTERS);
   }
 }

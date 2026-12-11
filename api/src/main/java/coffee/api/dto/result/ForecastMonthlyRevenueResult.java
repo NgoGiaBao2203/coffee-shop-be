@@ -5,9 +5,9 @@ import java.time.LocalDate;
 import lombok.Data;
 
 @Data
-public class ForecastPointResult {
-  private LocalDate month;
-  private String kind;
+public class ForecastMonthlyRevenueResult {
+  private LocalDate monthStart;
+  private String valueType;
   private BigDecimal revenue;
   private Boolean isPartial;
 }

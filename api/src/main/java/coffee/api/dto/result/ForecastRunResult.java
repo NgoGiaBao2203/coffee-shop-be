@@ -11,7 +11,7 @@ public class ForecastRunResult {
   private String status;
   private LocalDate asOf;
   private Integer horizonMonths;
-  private Integer seriesCount;
+  private Integer trendCount;
   private String errorMessage;
   private LocalDateTime startedAt;
   private LocalDateTime finishedAt;

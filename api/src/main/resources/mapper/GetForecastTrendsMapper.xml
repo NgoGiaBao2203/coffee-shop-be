@@ -43,13 +43,13 @@
     </where>
   </select>
 
-  <!-- 7. Fetch the trend of each item for the requested page -->
+  <!-- 7. Fetch the trend of each drink for the requested page -->
   <select id="getForecastTrendsFiltered" resultType="coffee.api.dto.result.ForecastTrendResult">
     SELECT
       t.shop_id AS shopId,
       s.shop_name AS shopName,
       t.drink_id AS drinkId,
-      t.item_key AS itemKey,
+      t.drink_key AS drinkKey,
       t.drink_name AS drinkName,
       t.trend AS trend,
       t.change_pct AS changePct,
@@ -61,7 +61,7 @@
       <include refid="forecastTrendFilterCondition"/>
     </where>
     ORDER BY
-    <!-- 8. Whitelisted sort column and direction; ties fall back to the item key -->
+    <!-- 8. Whitelisted sort column and direction; ties fall back to the drink key -->
     <choose>
       <when test="sortBy == 'drinkName'">t.drink_name</when>
       <when test="sortBy == 'trend'">t.trend</when>
@@ -73,7 +73,7 @@
       <otherwise>ASC</otherwise>
     </choose>
     NULLS LAST,
-    t.item_key ASC
+    t.drink_key ASC
     LIMIT #{size} OFFSET #{offset}
   </select>
 

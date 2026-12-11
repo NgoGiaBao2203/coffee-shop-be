@@ -38,7 +38,7 @@ public class CreateScheduledForecastRunServiceImplTest {
   private static final String AI_RUN_URL = AI_BASE_URL + "/api/forecasts/runs";
   private static final Integer SUCCESS = 1;
   private static final String STARTED_BODY =
-      "{\"runId\":\"00000000-0000-0000-0000-000000000801\",\"status\":\"RUNNING\"}";
+      "{\"forecastRunId\":\"00000000-0000-0000-0000-000000000801\",\"status\":\"RUNNING\"}";
 
   @Mock private CommonMapper commonMapper;
 

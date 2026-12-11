@@ -40,7 +40,7 @@ public class GetForecastStatusServiceImplTest {
     run.setStatus(status);
     run.setAsOf(LocalDate.of(2026, 12, 1));
     run.setHorizonMonths(3);
-    run.setSeriesCount(36);
+    run.setTrendCount(36);
     run.setStartedAt(LocalDateTime.of(2026, 12, 1, 2, 0));
     run.setFinishedAt(finishedAt);
     return run;
@@ -65,7 +65,7 @@ public class GetForecastStatusServiceImplTest {
     assertEquals("S0001", response.getCode());
     assertEquals("Get forecast status successfully", response.getMessage());
     assertEquals("SUCCESS", response.getLatestRun().getStatus());
-    assertEquals(36, response.getLatestRun().getSeriesCount());
+    assertEquals(36, response.getLatestRun().getTrendCount());
     assertEquals(SUCCESS_FINISHED_AT, response.getLastUpdatedAt());
   }
 

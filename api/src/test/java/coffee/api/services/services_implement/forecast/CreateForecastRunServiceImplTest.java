@@ -45,8 +45,8 @@ public class CreateForecastRunServiceImplTest {
   private static final String STARTED_BODY =
       """
       {"code":"S0001","message":"Forecast run started",
-       "runId":"00000000-0000-0000-0000-000000000801","status":"RUNNING",
-       "asOf":"2026-12-10","horizonMonths":3,"seriesCount":0}
+       "forecastRunId":"00000000-0000-0000-0000-000000000801","status":"RUNNING",
+       "asOf":"2026-12-10","horizonMonths":3,"trendCount":0}
       """;
 
   @Mock private CommonMapper commonMapper;
@@ -117,7 +117,7 @@ public class CreateForecastRunServiceImplTest {
 
     AiForecastRunResult result = processAsOwner();
 
-    assertEquals(RUN_ID, result.getRunId());
+    assertEquals(RUN_ID, result.getForecastRunId());
     assertEquals("RUNNING", result.getStatus());
     assertEquals(LocalDate.of(2026, 12, 10), result.getAsOf());
     assertEquals(3, result.getHorizonMonths());
@@ -131,7 +131,7 @@ public class CreateForecastRunServiceImplTest {
     stubLatestRun(latestRun(status, 31));
     expectAiAnswer(HttpStatus.ACCEPTED, STARTED_BODY);
 
-    assertEquals(RUN_ID, processAsOwner().getRunId());
+    assertEquals(RUN_ID, processAsOwner().getForecastRunId());
     aiServer.verify();
   }
 
@@ -141,7 +141,7 @@ public class CreateForecastRunServiceImplTest {
     stubLatestRun(latestRun("0", 40));
     expectAiAnswer(HttpStatus.ACCEPTED, STARTED_BODY);
 
-    assertEquals(RUN_ID, processAsOwner().getRunId());
+    assertEquals(RUN_ID, processAsOwner().getForecastRunId());
     aiServer.verify();
   }
 
@@ -152,7 +152,7 @@ public class CreateForecastRunServiceImplTest {
     stubLatestRun(run);
     expectAiAnswer(HttpStatus.ACCEPTED, STARTED_BODY);
 
-    assertEquals(RUN_ID, processAsOwner().getRunId());
+    assertEquals(RUN_ID, processAsOwner().getForecastRunId());
     aiServer.verify();
   }
 

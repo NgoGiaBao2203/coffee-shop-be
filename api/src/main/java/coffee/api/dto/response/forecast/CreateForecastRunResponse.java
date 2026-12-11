@@ -37,7 +37,7 @@ public class CreateForecastRunResponse extends BaseApiResponse {
         .code(responseCode.getCode())
         .message(message)
         .traceId(MdcUtil.getTraceId())
-        .forecastRunId(run.getRunId())
+        .forecastRunId(run.getForecastRunId())
         .status(run.getStatus())
         .asOf(run.getAsOf())
         .horizonMonths(run.getHorizonMonths())

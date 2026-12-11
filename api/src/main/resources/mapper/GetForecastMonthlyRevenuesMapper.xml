@@ -2,27 +2,27 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="coffee.api.mapper.GetForecastSeriesMapper">
+<mapper namespace="coffee.api.mapper.GetForecastMonthlyRevenuesMapper">
 
-  <!-- 1. Monthly actual and forecast revenue of one item, or of every item summed per month -->
-  <select id="getForecastSeries" resultType="coffee.api.dto.result.ForecastPointResult">
+  <!-- 1. Monthly actual and forecast revenue of one drink, or of every drink summed per month -->
+  <select id="getForecastMonthlyRevenues" resultType="coffee.api.dto.result.ForecastMonthlyRevenueResult">
     SELECT
-      p.month_start AS month,
-      p.kind AS kind,
+      p.month_start AS monthStart,
+      p.value_type AS valueType,
       SUM(p.revenue) AS revenue,
       <choose>
-        <when test="itemKey != null and itemKey != ''">
+        <when test="drinkKey != null and drinkKey != ''">
           BOOL_OR(p.is_partial) AS isPartial
         </when>
         <otherwise>
-          <!-- Every item summed: a drink first sold mid-month does not make the whole month
+          <!-- Every drink summed: a drink first sold mid-month does not make the whole month
                partial; only the first month with sales and the month still running are -->
           BOOL_OR(p.is_partial)
-            AND (p.month_start = MIN(p.month_start) OVER (PARTITION BY p.kind)
+            AND (p.month_start = MIN(p.month_start) OVER (PARTITION BY p.value_type)
               OR p.month_start + INTERVAL '1 month' > #{asOf}) AS isPartial
         </otherwise>
       </choose>
-    FROM monthly_points p
+    FROM monthly_revenues p
     WHERE p.forecast_run_id = #{forecastRunId}
 
     <!-- 2. A shop's rows, or the whole chain (shop_id NULL) when no shop is resolved -->
@@ -40,12 +40,12 @@
       AND p.shop_id = #{currentUserShopId}
     </if>
 
-    <!-- 4. One item only when an item key is given (0 = actual, 1 = forecast) -->
-    <if test="itemKey != null and itemKey != ''">
-      AND p.item_key = #{itemKey}
+    <!-- 4. One drink only when a drink key is given -->
+    <if test="drinkKey != null and drinkKey != ''">
+      AND p.drink_key = #{drinkKey}
     </if>
-    GROUP BY p.month_start, p.kind
-    ORDER BY p.month_start ASC, p.kind ASC
+    GROUP BY p.month_start, p.value_type
+    ORDER BY p.month_start ASC, p.value_type ASC
   </select>
 
 </mapper>

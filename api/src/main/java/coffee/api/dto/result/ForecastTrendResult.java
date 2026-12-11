@@ -9,7 +9,7 @@ public class ForecastTrendResult {
   private UUID shopId;
   private String shopName;
   private UUID drinkId;
-  private String itemKey;
+  private String drinkKey;
   private String drinkName;
   private String trend;
   private BigDecimal changePct;

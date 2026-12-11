@@ -9,7 +9,7 @@ import lombok.Data;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AiForecastRunResult {
-  private UUID runId;
+  private UUID forecastRunId;
   private String status;
   private LocalDate asOf;
   private Integer horizonMonths;
