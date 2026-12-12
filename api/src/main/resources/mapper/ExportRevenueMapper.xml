@@ -5,8 +5,7 @@
 <mapper namespace="coffee.api.mapper.ExportRevenueMapper">
 
   <!-- Filters, sort whitelist and result map are shared with the revenue list
-       (GetRevenueMapper.xml) so the export always matches what the screen shows; the size check
-       reuses GetRevenueMapper.countRevenueFiltered -->
+       (GetRevenueMapper.xml) so the export always matches what the screen shows -->
 
   <!-- 1. Fetch every matching paid invoice (no pagination) with its drinks -->
   <select id="getRevenueForExport" resultMap="coffee.api.mapper.GetRevenueMapper.RevenueResultMap">

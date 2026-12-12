@@ -14,7 +14,6 @@ import coffee.api.exceptions.InvalidRequestException;
 import coffee.api.mapper.CommonMapper;
 import coffee.api.mapper.CreateInvoiceMapper;
 import coffee.api.mapper.ExportRevenueMapper;
-import coffee.api.mapper.GetRevenueMapper;
 import coffee.api.services.services_implement.invoice.common.InvoiceValidator;
 import coffee.api.services.services_implement.revenue.common.RevenueExcelWriter;
 import coffee.api.services.services_implement.revenue.common.RevenueFilterResolver;
@@ -60,7 +59,6 @@ public class ExportRevenueServiceImplTest {
   private static final int VALUE = RevenueExcelWriter.SUMMARY_VALUE_COLUMN;
 
   @Mock private ExportRevenueMapper exportRevenueMapper;
-  @Mock private GetRevenueMapper getRevenueMapper;
   @Mock private CommonMapper commonMapper;
   @Mock private CreateInvoiceMapper createInvoiceMapper;
 
@@ -70,18 +68,21 @@ public class ExportRevenueServiceImplTest {
   private UUID otherShopId;
   private UUID userId;
 
+  private static final LocalDateTime FROM = LocalDate.of(2026, 10, 1).atStartOfDay();
+  private static final LocalDateTime TO = LocalDate.of(2026, 11, 30).atTime(LocalTime.MAX);
+
   @BeforeEach
   void setUp() {
     service =
         new ExportRevenueServiceImpl(
             exportRevenueMapper,
-            getRevenueMapper,
             new RevenueFilterResolver(new InvoiceValidator(createInvoiceMapper, commonMapper)),
             new RevenueExcelWriter());
     shopId = UUID.fromString("00000000-0000-0000-0000-000000000501");
     otherShopId = UUID.fromString("00000000-0000-0000-0000-000000000502");
     userId = UUID.fromString("00000000-0000-0000-0000-000000000503");
     request = new SearchRevenueRequest();
+    setRange(FROM.toLocalDate(), TO.toLocalDate());
   }
 
   private RevenueResult invoice(String code, LocalDateTime createdAt, String amount) {
@@ -115,8 +116,6 @@ public class ExportRevenueServiceImplTest {
 
   private void stubRows(
       String role, UUID target, LocalDateTime start, LocalDateTime end, List<RevenueResult> rows) {
-    when(getRevenueMapper.countRevenueFiltered(null, target, null, start, end, role, shopId))
-        .thenReturn(rows == null ? 1L : (long) rows.size());
     when(exportRevenueMapper.getRevenueForExport(
             null, target, null, start, end, "createdAt", "DESC", role, shopId))
         .thenReturn(rows);
@@ -236,26 +235,26 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_OwnerWithoutShopOrDates_ExportsAllShopsPerMonth_TC002() throws IOException {
+  void process_OwnerWithoutShop_ExportsAllShopsPerMonth_TC002() throws IOException {
     stubRows(
         "OWNER",
         null,
-        null,
-        null,
+        FROM,
+        TO,
         List.of(
             invoice("IV-0001", LocalDateTime.of(2026, 10, 2, 9, 0), "50000"),
             invoice("IV-0002", LocalDateTime.of(2026, 11, 3, 9, 0), "70000")));
 
     RevenueExportResult result = service.process(request, "OWNER", shopId, userId);
 
-    assertEquals("doanh-thu_tat-ca.xlsx", result.getFileName());
+    assertEquals("doanh-thu_20261001_20261130.xlsx", result.getFileName());
     verify(exportRevenueMapper, never()).getShopName(any());
     verifyNoInteractions(commonMapper);
     try (Workbook workbook = open(result)) {
       Sheet summary = workbook.getSheet(RevenueExcelWriter.SHEET_SUMMARY);
       assertEquals("Tất cả", text(summary, SUMMARY_SHOP_ROW, VALUE));
       assertEquals("TẤT CẢ CHI NHÁNH", text(summary, 1, 0));
-      assertEquals("Kỳ báo cáo: toàn bộ thời gian", text(summary, SUMMARY_PERIOD_ROW, 0));
+      assertEquals("Kỳ báo cáo: 01/10/2026 - 30/11/2026", text(summary, SUMMARY_PERIOD_ROW, 0));
       assertEquals("Tháng", text(summary, SUMMARY_HEADER_ROW, 1));
       assertEquals("10/2026", shown(summary, SUMMARY_FIRST_PERIOD_ROW, 1));
       assertEquals("11/2026", shown(summary, SUMMARY_FIRST_PERIOD_ROW + 1, 1));
@@ -268,9 +267,6 @@ public class ExportRevenueServiceImplTest {
     request.setShopId(otherShopId);
     stubShopPermission(otherShopId, "OWNER");
     when(exportRevenueMapper.getShopName(otherShopId)).thenReturn("Chi nhánh 2");
-    when(getRevenueMapper.countRevenueFiltered(
-            null, otherShopId, null, null, null, "OWNER", shopId))
-        .thenReturn(0L);
 
     RevenueExportResult result = service.process(request, "OWNER", shopId, userId);
 
@@ -282,18 +278,12 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_NoInvoices_SkipsListQuery_AndWritesZeroReport_TC004() throws IOException {
+  void process_NoInvoices_WritesZeroReport_TC004() throws IOException {
     LocalDate day = LocalDate.of(2026, 11, 7);
     setRange(day, day);
     stubShopPermission(shopId, "MANAGER");
-    when(getRevenueMapper.countRevenueFiltered(
-            null, shopId, null, day.atStartOfDay(), day.atTime(LocalTime.MAX), "MANAGER", shopId))
-        .thenReturn(0L);
 
     RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
-
-    verify(exportRevenueMapper, never())
-        .getRevenueForExport(any(), any(), any(), any(), any(), any(), any(), any(), any());
     try (Workbook workbook = open(result)) {
       Sheet summary = workbook.getSheet(RevenueExcelWriter.SHEET_SUMMARY);
       assertEquals(0, number(summary, SUMMARY_COUNT_ROW, VALUE));
@@ -337,11 +327,8 @@ public class ExportRevenueServiceImplTest {
     request.setSortBy("totalAmount");
     request.setSortDirection(SortDirection.ASC);
     stubShopPermission(shopId, "MANAGER");
-    when(getRevenueMapper.countRevenueFiltered(
-            "Cà Phê", shopId, invoiceId, null, null, "MANAGER", shopId))
-        .thenReturn(1L);
     when(exportRevenueMapper.getRevenueForExport(
-            "Cà Phê", shopId, invoiceId, null, null, "totalAmount", "ASC", "MANAGER", shopId))
+            "Cà Phê", shopId, invoiceId, FROM, TO, "totalAmount", "ASC", "MANAGER", shopId))
         .thenReturn(List.of(invoice("IV-0001", LocalDateTime.of(2026, 11, 1, 8, 0), "10000")));
 
     RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
@@ -349,13 +336,13 @@ public class ExportRevenueServiceImplTest {
     assertTrue(result.getContent().length > 0);
     verify(exportRevenueMapper)
         .getRevenueForExport(
-            "Cà Phê", shopId, invoiceId, null, null, "totalAmount", "ASC", "MANAGER", shopId);
+            "Cà Phê", shopId, invoiceId, FROM, TO, "totalAmount", "ASC", "MANAGER", shopId);
   }
 
   @Test
   void process_MapperReturnsNull_TreatedAsEmpty_TC007() throws IOException {
     stubShopPermission(shopId, "MANAGER");
-    stubRows("MANAGER", shopId, null, null, null);
+    stubRows("MANAGER", shopId, FROM, TO, null);
 
     RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
 
@@ -366,45 +353,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_OnlyStartDate_MonthlySummaryAndOpenEndFileName_TC008() throws IOException {
-    request.setStartDate(LocalDate.of(2026, 11, 1));
-    stubShopPermission(shopId, "MANAGER");
-    when(getRevenueMapper.countRevenueFiltered(
-            null, shopId, null, LocalDateTime.of(2026, 11, 1, 0, 0), null, "MANAGER", shopId))
-        .thenReturn(0L);
-
-    RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
-
-    assertEquals("doanh-thu_20261101_hientai.xlsx", result.getFileName());
-    try (Workbook workbook = open(result)) {
-      Sheet summary = workbook.getSheet(RevenueExcelWriter.SHEET_SUMMARY);
-      assertEquals("Kỳ báo cáo: từ 01/11/2026", text(summary, SUMMARY_PERIOD_ROW, 0));
-      assertEquals("Tháng", text(summary, SUMMARY_HEADER_ROW, 1));
-    }
-  }
-
-  @Test
-  void process_OnlyEndDate_OpenStartFileName_TC009() throws IOException {
-    LocalDate end = LocalDate.of(2026, 11, 30);
-    request.setEndDate(end);
-    request.setSearch("Bàn");
-    stubShopPermission(shopId, "MANAGER");
-    when(getRevenueMapper.countRevenueFiltered(
-            "Bàn", shopId, null, null, end.atTime(LocalTime.MAX), "MANAGER", shopId))
-        .thenReturn(0L);
-
-    RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
-
-    assertEquals("doanh-thu_batdau_20261130.xlsx", result.getFileName());
-    try (Workbook workbook = open(result)) {
-      Sheet summary = workbook.getSheet(RevenueExcelWriter.SHEET_SUMMARY);
-      assertEquals("Kỳ báo cáo: đến 30/11/2026", text(summary, SUMMARY_PERIOD_ROW, 0));
-      assertEquals("Bàn", text(summary, SUMMARY_SEARCH_ROW, VALUE));
-    }
-  }
-
-  @Test
-  void process_InvoiceWithMissingFields_WritesPlaceholders_TC010() throws IOException {
+  void process_InvoiceWithMissingFields_WritesPlaceholders_TC008() throws IOException {
     RevenueResult sparse = new RevenueResult();
     sparse.setInvoiceId(UUID.randomUUID());
     var emptyDetail = new RevenueResult.RevenueItemResult();
@@ -418,7 +367,7 @@ public class ExportRevenueServiceImplTest {
     RevenueResult noItems = invoice("IV-0002", null, "1000");
     noItems.setItems(null);
     stubShopPermission(shopId, "MANAGER");
-    stubRows("MANAGER", shopId, null, null, List.of(sparse, noItems));
+    stubRows("MANAGER", shopId, FROM, TO, List.of(sparse, noItems));
 
     RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
 
@@ -440,24 +389,12 @@ public class ExportRevenueServiceImplTest {
       // Invoices without a date are counted in the total but not in any period
       Sheet summary = workbook.getSheet(RevenueExcelWriter.SHEET_SUMMARY);
       assertEquals(2, number(summary, SUMMARY_COUNT_ROW, VALUE));
-      assertEquals("Tổng cộng", text(summary, SUMMARY_FIRST_PERIOD_ROW, 0));
+      assertEquals("Tổng cộng", text(summary, SUMMARY_FIRST_PERIOD_ROW + 2, 0));
     }
   }
 
   @Test
-  void process_AcceptsExactlyMaxInvoices_TC011() {
-    stubShopPermission(shopId, "MANAGER");
-    when(getRevenueMapper.countRevenueFiltered(null, shopId, null, null, null, "MANAGER", shopId))
-        .thenReturn((long) ExportRevenueServiceImpl.MAX_EXPORT_INVOICES);
-    when(exportRevenueMapper.getRevenueForExport(
-            null, shopId, null, null, null, "createdAt", "DESC", "MANAGER", shopId))
-        .thenReturn(List.of());
-
-    assertNotNull(service.process(request, "MANAGER", shopId, userId).getContent());
-  }
-
-  @Test
-  void process_InvoiceWithSeveralDrinks_MergesInvoiceCells_TC012() throws IOException {
+  void process_InvoiceWithSeveralDrinks_MergesInvoiceCells_TC009() throws IOException {
     RevenueResult multi = invoice("IV-0001", LocalDateTime.of(2026, 11, 3, 9, 0), "87000");
     var tea = new RevenueResult.RevenueItemResult();
     tea.setInvoiceDetailId(UUID.randomUUID());
@@ -468,7 +405,7 @@ public class ExportRevenueServiceImplTest {
     multi.getItems().add(tea);
     RevenueResult single = invoice("IV-0002", LocalDateTime.of(2026, 11, 3, 10, 0), "58000");
     stubShopPermission(shopId, "MANAGER");
-    stubRows("MANAGER", shopId, null, null, List.of(multi, single));
+    stubRows("MANAGER", shopId, FROM, TO, List.of(multi, single));
 
     RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
 
@@ -492,7 +429,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_ManagerRequestingOtherShopOrAllShops_ExportsOnlyAssignedShop_TC013()
+  void process_ManagerRequestingOtherShopOrAllShops_ExportsOnlyAssignedShop_TC010()
       throws IOException {
     // A manager tampering with the payload: another shop's id, then no shop at all ("all shops")
     for (UUID requestedShop : new UUID[] {otherShopId, null}) {
@@ -500,18 +437,17 @@ public class ExportRevenueServiceImplTest {
       when(commonMapper.checkShopExisted(shopId)).thenReturn(true);
       when(commonMapper.checkShopIdIsExisted(userId, shopId)).thenReturn(true);
       when(exportRevenueMapper.getShopName(shopId)).thenReturn("Chi nhánh 1");
-      when(getRevenueMapper.countRevenueFiltered(null, shopId, null, null, null, "MANAGER", shopId))
-          .thenReturn(0L);
 
       RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
 
       // Filter forced to the manager's own shop; the requested shop is never touched
-      verify(getRevenueMapper, atLeastOnce())
-          .countRevenueFiltered(null, shopId, null, null, null, "MANAGER", shopId);
+      verify(exportRevenueMapper, atLeastOnce())
+          .getRevenueForExport(
+              null, shopId, null, FROM, TO, "createdAt", "DESC", "MANAGER", shopId);
       verify(commonMapper, never()).checkShopExisted(otherShopId);
       verify(exportRevenueMapper, never()).getShopName(otherShopId);
-      verify(getRevenueMapper, never())
-          .countRevenueFiltered(any(), isNull(), any(), any(), any(), any(), any());
+      verify(exportRevenueMapper, never())
+          .getRevenueForExport(any(), isNull(), any(), any(), any(), any(), any(), any(), any());
       try (Workbook workbook = open(result)) {
         assertEquals(
             "Chi nhánh 1",
@@ -521,14 +457,16 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_BlankNames_WritesPlaceholdersAndSkipsSignatureName_TC014() throws IOException {
+  void process_BlankNames_WritesPlaceholdersAndSkipsSignatureName_TC011() throws IOException {
     RevenueResult blank = invoice("IV-0001", LocalDateTime.of(2026, 11, 2, 9, 30), "58000");
     blank.setShopName("  ");
     blank.setStaffName("");
+    LocalDate day = LocalDate.of(2026, 11, 2);
+    setRange(day, day);
     stubShopPermission(shopId, "MANAGER");
     when(exportRevenueMapper.getShopName(shopId)).thenReturn("  ");
     when(exportRevenueMapper.getProfileName(userId)).thenReturn("   ");
-    stubRows("MANAGER", shopId, null, null, List.of(blank));
+    stubRows("MANAGER", shopId, day.atStartOfDay(), day.atTime(LocalTime.MAX), List.of(blank));
 
     RevenueExportResult result = service.process(request, "MANAGER", shopId, userId);
 
@@ -544,7 +482,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_ThrowsUncheckedIOException_WhenWorkbookCannotBeWritten_TC015() {
+  void process_ThrowsUncheckedIOException_WhenWorkbookCannotBeWritten_TC012() {
     RevenueExcelWriter failingWriter =
         new RevenueExcelWriter() {
           @Override
@@ -555,15 +493,14 @@ public class ExportRevenueServiceImplTest {
     ExportRevenueServiceImpl failingService =
         new ExportRevenueServiceImpl(
             exportRevenueMapper,
-            getRevenueMapper,
             new RevenueFilterResolver(new InvoiceValidator(createInvoiceMapper, commonMapper)),
             failingWriter);
     stubShopPermission(shopId, "MANAGER");
     stubRows(
         "MANAGER",
         shopId,
-        null,
-        null,
+        FROM,
+        TO,
         List.of(invoice("IV-0001", LocalDateTime.of(2026, 11, 2, 9, 30), "58000")));
 
     var ex =
@@ -575,8 +512,8 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_OwnerWithoutUserId_SkipsSignatureNameLookup_TC016() throws IOException {
-    stubRows("OWNER", null, null, null, List.of(invoice("IV-0001", null, "58000")));
+  void process_OwnerWithoutUserId_SkipsSignatureNameLookup_TC013() throws IOException {
+    stubRows("OWNER", null, FROM, TO, List.of(invoice("IV-0001", null, "58000")));
 
     RevenueExportResult result = service.process(request, "OWNER", shopId, null);
 
@@ -591,25 +528,9 @@ public class ExportRevenueServiceImplTest {
   // FAILURES
   // =========================================================================
 
-  @Test
-  void process_ThrowsInvalidRequest_WhenTooManyInvoices_TC017() {
-    stubShopPermission(shopId, "MANAGER");
-    when(getRevenueMapper.countRevenueFiltered(null, shopId, null, null, null, "MANAGER", shopId))
-        .thenReturn(ExportRevenueServiceImpl.MAX_EXPORT_INVOICES + 1L);
-
-    var ex =
-        assertThrows(
-            InvalidRequestException.class,
-            () -> service.process(request, "MANAGER", shopId, userId));
-
-    assertTrue(ex.getMessage().startsWith("Too many invoices to export"));
-    verify(exportRevenueMapper, never())
-        .getRevenueForExport(any(), any(), any(), any(), any(), any(), any(), any(), any());
-  }
-
   @ParameterizedTest
   @ValueSource(strings = {"STAFF", "CUSTOMER", ""})
-  void process_RejectsRolesOtherThanOwnerAndManager_TC018(String role) {
+  void process_RejectsRolesOtherThanOwnerAndManager_TC014(String role) {
     var ex =
         assertThrows(
             InvalidRequestException.class, () -> service.process(request, role, shopId, userId));
@@ -619,7 +540,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_RejectsManagerWithoutAssignedShop_TC019() {
+  void process_RejectsManagerWithoutAssignedShop_TC015() {
     var ex =
         assertThrows(
             InvalidRequestException.class, () -> service.process(request, "MANAGER", null, userId));
@@ -629,7 +550,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_RejectsManagerWithoutActiveMembership_TC020() {
+  void process_RejectsManagerWithoutActiveMembership_TC016() {
     when(commonMapper.checkShopExisted(shopId)).thenReturn(true);
     when(commonMapper.checkShopIdIsExisted(userId, shopId)).thenReturn(false);
 
@@ -643,7 +564,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_RejectsMissingOrDeletedShop_TC021() {
+  void process_RejectsMissingOrDeletedShop_TC017() {
     request.setShopId(otherShopId);
     when(commonMapper.checkShopExisted(otherShopId)).thenReturn(false);
 
@@ -653,7 +574,7 @@ public class ExportRevenueServiceImplTest {
   }
 
   @Test
-  void process_RejectsStartDateAfterEndDate_TC022() {
+  void process_RejectsStartDateAfterEndDate_TC018() {
     setRange(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 11, 1));
     stubShopPermission(shopId, "MANAGER");
 
@@ -663,6 +584,62 @@ public class ExportRevenueServiceImplTest {
             () -> service.process(request, "MANAGER", shopId, userId));
 
     assertEquals("startDate must not be after endDate", ex.getMessage());
+    verifyNoInteractions(exportRevenueMapper);
+  }
+
+  @Test
+  void process_ThrowsInvalidRequest_WhenNoDates_TC019() {
+    setRange(null, null);
+    stubShopPermission(shopId, "MANAGER");
+
+    var ex =
+        assertThrows(
+            InvalidRequestException.class,
+            () -> service.process(request, "MANAGER", shopId, userId));
+
+    assertEquals(ErrorMessage.EXPORT_PERIOD_REQUIRED, ex.getMessage());
+    verifyNoInteractions(exportRevenueMapper);
+  }
+
+  @Test
+  void process_ThrowsInvalidRequest_WhenOnlyStartDate_TC020() {
+    setRange(LocalDate.of(2026, 1, 1), null);
+    stubShopPermission(shopId, "MANAGER");
+
+    var ex =
+        assertThrows(
+            InvalidRequestException.class,
+            () -> service.process(request, "MANAGER", shopId, userId));
+
+    assertEquals(ErrorMessage.EXPORT_PERIOD_REQUIRED, ex.getMessage());
+    verifyNoInteractions(exportRevenueMapper);
+  }
+
+  @Test
+  void process_ThrowsInvalidRequest_WhenOnlyEndDate_TC021() {
+    setRange(null, LocalDate.of(2026, 1, 1));
+    stubShopPermission(shopId, "MANAGER");
+
+    var ex =
+        assertThrows(
+            InvalidRequestException.class,
+            () -> service.process(request, "MANAGER", shopId, userId));
+
+    assertEquals(ErrorMessage.EXPORT_PERIOD_REQUIRED, ex.getMessage());
+    verifyNoInteractions(exportRevenueMapper);
+  }
+
+  @Test
+  void process_ThrowsInvalidRequest_WhenPeriodLongerThanOneYear_TC022() {
+    setRange(LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1));
+    stubShopPermission(shopId, "MANAGER");
+
+    var ex =
+        assertThrows(
+            InvalidRequestException.class,
+            () -> service.process(request, "MANAGER", shopId, userId));
+
+    assertEquals(ErrorMessage.EXPORT_PERIOD_TOO_LONG, ex.getMessage());
     verifyNoInteractions(exportRevenueMapper);
   }
 }

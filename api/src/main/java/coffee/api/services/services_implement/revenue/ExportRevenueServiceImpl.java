@@ -1,11 +1,11 @@
 package coffee.api.services.services_implement.revenue;
 
+import coffee.api.constants.ErrorMessage;
 import coffee.api.dto.request.revenue.SearchRevenueRequest;
 import coffee.api.dto.result.RevenueExportResult;
 import coffee.api.dto.result.RevenueResult;
 import coffee.api.exceptions.InvalidRequestException;
 import coffee.api.mapper.ExportRevenueMapper;
-import coffee.api.mapper.GetRevenueMapper;
 import coffee.api.services.services_implement.revenue.common.RevenueExcelWriter;
 import coffee.api.services.services_implement.revenue.common.RevenueFilterResolver;
 import coffee.api.services.services_interface.revenue.IExportRevenueService;
@@ -22,13 +22,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ExportRevenueServiceImpl implements IExportRevenueService {
 
-  /** Upper bound of invoices in one file, to keep memory and file size reasonable. */
-  static final int MAX_EXPORT_INVOICES = 20_000;
-
   private static final DateTimeFormatter FILE_DATE = DateTimeFormatter.BASIC_ISO_DATE;
 
   private final ExportRevenueMapper exportRevenueMapper;
-  private final GetRevenueMapper getRevenueMapper;
   private final RevenueFilterResolver revenueFilterResolver;
   private final RevenueExcelWriter revenueExcelWriter;
 
@@ -44,44 +40,25 @@ public class ExportRevenueServiceImpl implements IExportRevenueService {
         revenueFilterResolver.resolveTargetShopId(
             request.getShopId(), currentUserRoleName, currentUserShopId, currentUserId);
     revenueFilterResolver.validateDateRange(request.getStartDate(), request.getEndDate());
+    validateExportPeriod(request.getStartDate(), request.getEndDate());
     LocalDateTime startDateTime = revenueFilterResolver.toStartDateTime(request.getStartDate());
     LocalDateTime endDateTime = revenueFilterResolver.toEndDateTime(request.getEndDate());
 
-    // 2. Reject exports that are too large before loading them (same count as the revenue list)
-    long totalInvoices =
-        getRevenueMapper.countRevenueFiltered(
+    // 2. Load every matching paid invoice with its drinks (no pagination)
+    List<RevenueResult> rows =
+        exportRevenueMapper.getRevenueForExport(
             request.trimmedSearch(),
             targetShopId,
             request.getInvoiceId(),
             startDateTime,
             endDateTime,
+            request.getSortBy(),
+            request.directionValue(),
             currentUserRoleName,
             currentUserShopId);
-    if (totalInvoices > MAX_EXPORT_INVOICES) {
-      throw new InvalidRequestException(
-          "Too many invoices to export (maximum "
-              + MAX_EXPORT_INVOICES
-              + "). Please narrow the filter");
-    }
+    List<RevenueResult> invoices = rows != null ? rows : Collections.emptyList();
 
-    // 3. Load every matching paid invoice with its drinks (no pagination)
-    List<RevenueResult> invoices = Collections.emptyList();
-    if (totalInvoices > 0) {
-      List<RevenueResult> rows =
-          exportRevenueMapper.getRevenueForExport(
-              request.trimmedSearch(),
-              targetShopId,
-              request.getInvoiceId(),
-              startDateTime,
-              endDateTime,
-              request.getSortBy(),
-              request.directionValue(),
-              currentUserRoleName,
-              currentUserShopId);
-      invoices = rows != null ? rows : Collections.emptyList();
-    }
-
-    // 4. Build the workbook
+    // 3. Build the workbook
     String shopName = targetShopId != null ? exportRevenueMapper.getShopName(targetShopId) : null;
     String preparedBy =
         currentUserId != null ? exportRevenueMapper.getProfileName(currentUserId) : null;
@@ -98,22 +75,22 @@ public class ExportRevenueServiceImpl implements IExportRevenueService {
     return new RevenueExportResult(buildFileName(request), content);
   }
 
-  /**
-   * e.g. doanh-thu_20261101_20261130.xlsx; no dates = doanh-thu_tat-ca.xlsx; one open bound becomes
-   * "batdau" / "hientai".
-   */
-  private String buildFileName(SearchRevenueRequest request) {
-    if (request.getStartDate() == null && request.getEndDate() == null) {
-      return "doanh-thu_tat-ca.xlsx";
+  /** An export needs both dates and covers at most one year; the on-screen list has no limit. */
+  private void validateExportPeriod(LocalDate startDate, LocalDate endDate) {
+    if (startDate == null || endDate == null) {
+      throw new InvalidRequestException(ErrorMessage.EXPORT_PERIOD_REQUIRED);
     }
-    return "doanh-thu_"
-        + formatOr(request.getStartDate(), "batdau")
-        + "_"
-        + formatOr(request.getEndDate(), "hientai")
-        + ".xlsx";
+    if (!endDate.isBefore(startDate.plusYears(1))) {
+      throw new InvalidRequestException(ErrorMessage.EXPORT_PERIOD_TOO_LONG);
+    }
   }
 
-  private String formatOr(LocalDate date, String fallback) {
-    return date != null ? date.format(FILE_DATE) : fallback;
+  /** e.g. doanh-thu_20261101_20261130.xlsx */
+  private String buildFileName(SearchRevenueRequest request) {
+    return "doanh-thu_"
+        + request.getStartDate().format(FILE_DATE)
+        + "_"
+        + request.getEndDate().format(FILE_DATE)
+        + ".xlsx";
   }
 }

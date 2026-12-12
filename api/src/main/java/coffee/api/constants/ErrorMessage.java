@@ -57,5 +57,10 @@ public final class ErrorMessage {
   public static final String AI_SERVICE_UNAVAILABLE =
       "The forecast service is unavailable, please try again later";
 
+  public static final String EXPORT_PERIOD_REQUIRED =
+      "startDate and endDate are required to export";
+  public static final String EXPORT_PERIOD_TOO_LONG =
+      "Export period must not be longer than 1 year";
+
   private ErrorMessage() {}
 }
