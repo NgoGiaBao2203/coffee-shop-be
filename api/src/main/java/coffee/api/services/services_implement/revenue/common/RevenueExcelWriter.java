@@ -456,7 +456,9 @@ public class RevenueExcelWriter {
     if (items.size() > 1) {
       int lastRow = firstRow + items.size() - 1;
       for (int column = 0; column <= 2; column++) {
-        sheet.addMergedRegion(new CellRangeAddress(firstRow, lastRow, column, column));
+        // Unsafe skips the overlap check against every earlier region, which made large exports
+        // take minutes; each invoice has its own rows, so these regions can not overlap
+        sheet.addMergedRegionUnsafe(new CellRangeAddress(firstRow, lastRow, column, column));
       }
     }
   }
