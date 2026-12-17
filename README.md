@@ -41,12 +41,12 @@ export DB_USERNAME='<database-username>'
 export DB_PASSWORD='<database-password>'
 
 # Configure Supabase Storage for your project
-export SUPABASE_BUCKET_NAME=drinks
-export SUPABASE_REGION='<storage-s3-region>'
-export SUPABASE_ENDPOINT='https://<project-ref>.storage.supabase.co/storage/v1/s3'
-export SUPABASE_PUBLIC_URL='https://<project-ref>.supabase.co/storage/v1/object/public'
-export SUPABASE_ACCESS_KEY='<storage-access-key>'
-export SUPABASE_SECRET_KEY='<storage-secret-key>'
+export SUPABASE_STORAGE_BUCKET_NAME=drinks
+export SUPABASE_STORAGE_REGION='<storage-s3-region>'
+export SUPABASE_STORAGE_ENDPOINT='https://<project-ref>.storage.supabase.co/storage/v1/s3'
+export SUPABASE_STORAGE_PUBLIC_URL='https://<project-ref>.supabase.co/storage/v1/object/public'
+export SUPABASE_STORAGE_ACCESS_KEY='<storage-access-key>'
+export SUPABASE_STORAGE_SECRET_KEY='<storage-secret-key>'
 
 # Start development server
 bash scripts/run-spring-boot.sh
@@ -58,7 +58,7 @@ The application connects to the existing PostgreSQL database hosted on Supabase;
 - API base URL: `http://localhost:8081/api`
 - Default Spring profile: `dev`
 
-For the current frontend, set `VITE_API_HOST=http://localhost:8081/api`; its Axios client uses this as the base URL and its endpoint paths omit the `/api` prefix.
+For the current frontend, set `VITE_API_BASE_URL=http://localhost:8081/api`; its Axios client uses this as the base URL and its endpoint paths omit the `/api` prefix.
 
 ---
 
@@ -196,19 +196,22 @@ Export variables in the shell before starting the application. Spring Boot scrip
 | `DB_USERNAME`              | Supabase database username          | Set privately                 | Required           |
 | `DB_PASSWORD`              | Supabase database password          | Set privately                 | Required           |
 | `STORAGE_SUPABASE_ENABLED` | Use Supabase instead of local files | Defaults to `true`            | Defaults to `true` |
-| `SUPABASE_BUCKET_NAME`     | Storage bucket                      | Defaults to `drinks`          | Required           |
-| `SUPABASE_REGION`          | Storage S3 region                   | Defaults to `ap-southeast-1`  | Required           |
-| `SUPABASE_ENDPOINT`        | S3-compatible storage endpoint      | Set for your Supabase project | Required           |
-| `SUPABASE_PUBLIC_URL`      | Public object URL prefix            | Set for your Supabase project | Required           |
-| `SUPABASE_ACCESS_KEY`      | Storage S3 access key               | Set your credentials          | Required           |
-| `SUPABASE_SECRET_KEY`      | Storage S3 secret key               | Set your credentials          | Required           |
+| `SUPABASE_STORAGE_BUCKET_NAME`     | Storage bucket                      | Defaults to `drinks`          | Required           |
+| `SUPABASE_STORAGE_REGION`          | Storage S3 region                   | Defaults to `ap-southeast-1`  | Required           |
+| `SUPABASE_STORAGE_ENDPOINT`        | S3-compatible storage endpoint      | Set for your Supabase project | Required           |
+| `SUPABASE_STORAGE_PUBLIC_URL`      | Public object URL prefix            | Set for your Supabase project | Required           |
+| `SUPABASE_STORAGE_ACCESS_KEY`      | Storage S3 access key               | Set your credentials          | Required           |
+| `SUPABASE_STORAGE_SECRET_KEY`      | Storage S3 secret key               | Set your credentials          | Required           |
+| `CORS_ALLOWED_ORIGINS`     | Frontend addresses, comma-separated | Not used                      | Required           |
+| `AI_BASE_URL`              | AI forecast service address         | `http://localhost:8000`       | Optional           |
+| `AI_API_KEY`               | Shared key of the AI service        | Dev key by default            | Optional           |
 
 The `dev` profile contains fallback database and storage values. Export the connection values and storage credentials for the Supabase project you are using. The `prod` profile has no defaults for the database and storage placeholders listed above.
 
 `run-spring-boot.sh` explicitly selects its first argument as the profile, defaulting to `dev`; use `bash scripts/run-spring-boot.sh prod` to run production through that script.
 
 - Edit `api/src/main/resources/application-dev.yaml` for local configuration and CORS origins. Development currently allows `http://localhost:5173` and `http://localhost:3000`.
-- Edit `api/src/main/resources/application-prod.yaml` for production configuration and allowed origin patterns.
+- Edit `api/src/main/resources/application-prod.yaml` for production configuration; allowed origins come from `CORS_ALLOWED_ORIGINS`.
 - Supabase endpoint format: `https://<project-ref>.storage.supabase.co/storage/v1/s3`.
 - Public URL prefix format: `https://<project-ref>.supabase.co/storage/v1/object/public`.
 
@@ -217,8 +220,8 @@ For local image storage, set `STORAGE_SUPABASE_ENABLED=false`. Files are written
 See [Supabase Storage Setup](api/SUPABASE_STORAGE_SETUP.md) for additional storage notes. Container configuration is in `api/Dockerfile` and `api/docker-compose.yml`:
 
 - The Docker image runs with the `prod` profile on port `8080`; Compose maps host port `8080` to container port `8080`.
-- Before using Compose, add `SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}` to the service's `environment` mapping. The production profile requires this variable, but the current Compose file does not forward it. A value in `.env` alone does not pass it into the container.
-- Review health checks before deployment: Compose checks `/actuator/health`, while the Dockerfile checks `/api/actuator/health`. The latter also maps to a custom controller that requires the `OWNER` role; the Dockerfile's request sends no authentication header.
+- The image health check only tests that port `8080` accepts connections, because `/api/actuator/health` requires a login.
+- A push to `production` runs `.github/workflows/deploy.yml`: it builds the image, pushes it to GHCR and restarts the `be` service on the server.
 
 ---
 

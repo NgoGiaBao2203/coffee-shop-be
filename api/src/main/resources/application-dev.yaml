@@ -65,12 +65,12 @@ app:
 storage:
   supabase:
     enabled: true
-    bucket-name: ${SUPABASE_BUCKET_NAME:drinks}
-    region: ${SUPABASE_REGION:ap-southeast-1}
-    endpoint: ${SUPABASE_ENDPOINT:https://xauxrvolraonrrxavkrt.storage.supabase.co/storage/v1/s3}
-    public-url: ${SUPABASE_PUBLIC_URL:https://xauxrvolraonrrxavkrt.supabase.co/storage/v1/object/public}
-    access-key: ${SUPABASE_ACCESS_KEY:0c03e80fa11360e1d89d67accc97e881}
-    secret-key: ${SUPABASE_SECRET_KEY:22991f32da268f8012e5fe40185b7eccba4506d41638bc6f474a4bc47fe47c8c}
+    bucket-name: ${SUPABASE_STORAGE_BUCKET_NAME:drinks}
+    region: ${SUPABASE_STORAGE_REGION:ap-southeast-1}
+    endpoint: ${SUPABASE_STORAGE_ENDPOINT:https://xauxrvolraonrrxavkrt.storage.supabase.co/storage/v1/s3}
+    public-url: ${SUPABASE_STORAGE_PUBLIC_URL:https://xauxrvolraonrrxavkrt.supabase.co/storage/v1/object/public}
+    access-key: ${SUPABASE_STORAGE_ACCESS_KEY:0c03e80fa11360e1d89d67accc97e881}
+    secret-key: ${SUPABASE_STORAGE_SECRET_KEY:22991f32da268f8012e5fe40185b7eccba4506d41638bc6f474a4bc47fe47c8c}
 
 logging:
   level:
