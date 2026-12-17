@@ -36,10 +36,8 @@ springdoc:
 
 app:
   cors:
-    # Use patterns instead of wildcard when allowCredentials is true
-    # Matches: https://domain.com, https://sub.domain.com, http://localhost:*, etc.
-    allowed-origin-patterns:
-      - "https://coffee-shop-fe.onrender.com"
+    # Comma-separated frontend addresses, e.g. https://domain.com,http://1.2.3.4
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGINS}
     allowed-methods:
       - "GET"
       - "POST"
@@ -59,15 +57,15 @@ app:
 storage:
   supabase:
     enabled: true
-    bucket-name: ${SUPABASE_BUCKET_NAME}
+    bucket-name: ${SUPABASE_STORAGE_BUCKET_NAME}
     # MUST match the region shown on Storage -> S3 Connection page (may differ from DB region)
-    region: ${SUPABASE_REGION}
+    region: ${SUPABASE_STORAGE_REGION}
     # S3-compatible endpoint: https://<project_ref>.storage.supabase.co/storage/v1/s3
-    endpoint: ${SUPABASE_ENDPOINT}
+    endpoint: ${SUPABASE_STORAGE_ENDPOINT}
     # Public URL prefix for serving files: https://<project_ref>.supabase.co/storage/v1/object/public
-    public-url: ${SUPABASE_PUBLIC_URL}
-    access-key: ${SUPABASE_ACCESS_KEY}
-    secret-key: ${SUPABASE_SECRET_KEY}
+    public-url: ${SUPABASE_STORAGE_PUBLIC_URL}
+    access-key: ${SUPABASE_STORAGE_ACCESS_KEY}
+    secret-key: ${SUPABASE_STORAGE_SECRET_KEY}
 
 logging:
   level:

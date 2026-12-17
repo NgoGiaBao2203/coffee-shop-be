@@ -15,11 +15,11 @@ The Coffee Shop API has been successfully configured to store drink images in Su
 storage:
   supabase:
     enabled: true
-    bucket-name: ${SUPABASE_BUCKET_NAME:drinks}
-    region: ${SUPABASE_REGION:ap-south-1}
-    endpoint: ${SUPABASE_ENDPOINT:https://aws-0-ap-south-1.pooler.supabase.com}
-    access-key: ${SUPABASE_ACCESS_KEY:}
-    secret-key: ${SUPABASE_SECRET_KEY:}
+    bucket-name: ${SUPABASE_STORAGE_BUCKET_NAME:drinks}
+    region: ${SUPABASE_STORAGE_REGION:ap-south-1}
+    endpoint: ${SUPABASE_STORAGE_ENDPOINT:https://aws-0-ap-south-1.pooler.supabase.com}
+    access-key: ${SUPABASE_STORAGE_ACCESS_KEY:}
+    secret-key: ${SUPABASE_STORAGE_SECRET_KEY:}
 ```
 
 #### [application-prod.yaml](src/main/resources/application-prod.yaml) (Production)
@@ -91,11 +91,11 @@ All tests pass successfully ✅
 
 ### Development Setup
 ```bash
-export SUPABASE_BUCKET_NAME=drinks
-export SUPABASE_REGION=ap-south-1
-export SUPABASE_ENDPOINT=https://aws-0-ap-south-1.pooler.supabase.com
-export SUPABASE_ACCESS_KEY=<your-access-key>
-export SUPABASE_SECRET_KEY=<your-secret-key>
+export SUPABASE_STORAGE_BUCKET_NAME=drinks
+export SUPABASE_STORAGE_REGION=ap-south-1
+export SUPABASE_STORAGE_ENDPOINT=https://aws-0-ap-south-1.pooler.supabase.com
+export SUPABASE_STORAGE_ACCESS_KEY=<your-access-key>
+export SUPABASE_STORAGE_SECRET_KEY=<your-secret-key>
 ```
 
 ### Production Setup

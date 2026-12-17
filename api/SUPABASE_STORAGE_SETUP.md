@@ -27,8 +27,8 @@ The application now uses Supabase Storage (S3-compatible) for storing drink imag
 ### 3. Get Supabase S3 Credentials
 - Go to **Project Settings** > **Storage** > **S3 Credentials**
 - Copy:
-  - **Access Key ID**: This is your `SUPABASE_ACCESS_KEY`
-  - **Secret Access Key**: This is your `SUPABASE_SECRET_KEY`
+  - **Access Key ID**: This is your `SUPABASE_STORAGE_ACCESS_KEY`
+  - **Secret Access Key**: This is your `SUPABASE_STORAGE_SECRET_KEY`
 
 ### 4. Configure Environment Variables
 
@@ -41,12 +41,12 @@ export DB_NAME=coffee-shop-db
 export DB_USERNAME=postgres
 export DB_PASSWORD=postgres@1234
 
-export SUPABASE_BUCKET_NAME=drinks
-export SUPABASE_REGION=ap-south-1
-export SUPABASE_ENDPOINT=https://aws-0-ap-south-1.pooler.supabase.com
-export SUPABASE_PUBLIC_URL=https://xauxrvolraonrrxavkrt.storage.supabase.co
-export SUPABASE_ACCESS_KEY=<your_access_key_id>
-export SUPABASE_SECRET_KEY=<your_secret_access_key>
+export SUPABASE_STORAGE_BUCKET_NAME=drinks
+export SUPABASE_STORAGE_REGION=ap-south-1
+export SUPABASE_STORAGE_ENDPOINT=https://aws-0-ap-south-1.pooler.supabase.com
+export SUPABASE_STORAGE_PUBLIC_URL=https://xauxrvolraonrrxavkrt.storage.supabase.co
+export SUPABASE_STORAGE_ACCESS_KEY=<your_access_key_id>
+export SUPABASE_STORAGE_SECRET_KEY=<your_secret_access_key>
 ```
 
 #### For Production (Prod Profile)
@@ -58,12 +58,12 @@ export DB_NAME=postgres
 export DB_USERNAME=postgres.ldamaltfehzopoqfywpa
 export DB_PASSWORD=<your_database_password>
 
-export SUPABASE_BUCKET_NAME=drinks
-export SUPABASE_REGION=ap-south-1
-export SUPABASE_ENDPOINT=https://aws-0-ap-south-1.pooler.supabase.com
-export SUPABASE_PUBLIC_URL=https://ldamaltfehzopoqfywpa.storage.supabase.co
-export SUPABASE_ACCESS_KEY=<your_access_key_id>
-export SUPABASE_SECRET_KEY=<your_secret_access_key>
+export SUPABASE_STORAGE_BUCKET_NAME=drinks
+export SUPABASE_STORAGE_REGION=ap-south-1
+export SUPABASE_STORAGE_ENDPOINT=https://aws-0-ap-south-1.pooler.supabase.com
+export SUPABASE_STORAGE_PUBLIC_URL=https://ldamaltfehzopoqfywpa.storage.supabase.co
+export SUPABASE_STORAGE_ACCESS_KEY=<your_access_key_id>
+export SUPABASE_STORAGE_SECRET_KEY=<your_secret_access_key>
 ```
 
 ### 5. Start the Application

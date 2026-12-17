@@ -13,21 +13,20 @@ services:
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       # Supabase Storage (S3)
-      SUPABASE_BUCKET_NAME: ${SUPABASE_BUCKET_NAME}
-      SUPABASE_REGION: ${SUPABASE_REGION}
-      SUPABASE_ENDPOINT: ${SUPABASE_ENDPOINT}
-      SUPABASE_ACCESS_KEY: ${SUPABASE_ACCESS_KEY}
-      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY}
+      SUPABASE_STORAGE_BUCKET_NAME: ${SUPABASE_STORAGE_BUCKET_NAME}
+      SUPABASE_STORAGE_REGION: ${SUPABASE_STORAGE_REGION}
+      SUPABASE_STORAGE_ENDPOINT: ${SUPABASE_STORAGE_ENDPOINT}
+      SUPABASE_STORAGE_PUBLIC_URL: ${SUPABASE_STORAGE_PUBLIC_URL}
+      SUPABASE_STORAGE_ACCESS_KEY: ${SUPABASE_STORAGE_ACCESS_KEY}
+      SUPABASE_STORAGE_SECRET_KEY: ${SUPABASE_STORAGE_SECRET_KEY}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      # AI forecast service
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
     ports:
       - "8080:8080"
     networks:
       - coffee-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
     restart: unless-stopped
 
 networks:

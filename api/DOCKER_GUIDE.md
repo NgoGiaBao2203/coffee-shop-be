@@ -75,9 +75,9 @@ The docker-compose.yml uses these environment variables:
 | `DB_NAME` | `coffee-shop-db` | Database name |
 | `DB_USERNAME` | `postgres` | Database username |
 | `DB_PASSWORD` | `postgres@1234` | Database password |
-| `SUPABASE_ENDPOINT` | (optional) | Supabase endpoint for prod |
-| `SUPABASE_ACCESS_KEY` | (optional) | Supabase access key |
-| `SUPABASE_SECRET_KEY` | (optional) | Supabase secret key |
+| `SUPABASE_STORAGE_ENDPOINT` | (optional) | Supabase endpoint for prod |
+| `SUPABASE_STORAGE_ACCESS_KEY` | (optional) | Supabase access key |
+| `SUPABASE_STORAGE_SECRET_KEY` | (optional) | Supabase secret key |
 
 ### Development Setup
 
@@ -92,18 +92,18 @@ For production (Supabase storage), update docker-compose.yml or pass environment
 
 ```bash
 SPRING_PROFILES_ACTIVE=prod \
-SUPABASE_ENDPOINT=https://your-supabase.com \
-SUPABASE_ACCESS_KEY=your-key \
-SUPABASE_SECRET_KEY=your-secret \
+SUPABASE_STORAGE_ENDPOINT=https://your-supabase.com \
+SUPABASE_STORAGE_ACCESS_KEY=your-key \
+SUPABASE_STORAGE_SECRET_KEY=your-secret \
 docker-compose up
 ```
 
 Or create a `.env` file:
 ```env
 SPRING_PROFILES_ACTIVE=prod
-SUPABASE_ENDPOINT=https://your-supabase.com
-SUPABASE_ACCESS_KEY=your-key
-SUPABASE_SECRET_KEY=your-secret
+SUPABASE_STORAGE_ENDPOINT=https://your-supabase.com
+SUPABASE_STORAGE_ACCESS_KEY=your-key
+SUPABASE_STORAGE_SECRET_KEY=your-secret
 DB_PASSWORD=your-password
 ```
 
@@ -307,11 +307,11 @@ The project includes a dedicated production configuration for deploying with Sup
    DB_USERNAME=postgres.xxxxx
    DB_PASSWORD=your-password
    
-   SUPABASE_BUCKET_NAME=drinks
-   SUPABASE_REGION=ap-south-1
-   SUPABASE_ENDPOINT=https://your-supabase-url.com
-   SUPABASE_ACCESS_KEY=your-access-key
-   SUPABASE_SECRET_KEY=your-secret-key
+   SUPABASE_STORAGE_BUCKET_NAME=drinks
+   SUPABASE_STORAGE_REGION=ap-south-1
+   SUPABASE_STORAGE_ENDPOINT=https://your-supabase-url.com
+   SUPABASE_STORAGE_ACCESS_KEY=your-access-key
+   SUPABASE_STORAGE_SECRET_KEY=your-secret-key
    ```
 
 3. **Build and start production container:**
