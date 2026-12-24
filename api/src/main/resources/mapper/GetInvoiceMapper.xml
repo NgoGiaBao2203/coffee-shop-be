@@ -156,7 +156,9 @@
       <choose>
         <when test="sortDirection != null and sortDirection.toUpperCase() == 'ASC'">ASC</when>
         <otherwise>DESC</otherwise>
-      </choose>
+      </choose>,
+      <!-- Tie-breaker: a unique id keeps the order the same on every page -->
+      i.invoice_id
 
       LIMIT #{size} OFFSET #{offset}
     ) pi
@@ -181,6 +183,7 @@
       <when test="sortDirection != null and sortDirection.toUpperCase() == 'ASC'">ASC</when>
       <otherwise>DESC</otherwise>
     </choose>,
+    pi.invoice_id,
     id.invoice_detail_id ASC
   </select>
 

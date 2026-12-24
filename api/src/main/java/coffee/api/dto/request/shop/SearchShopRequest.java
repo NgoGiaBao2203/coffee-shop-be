@@ -26,7 +26,7 @@ public class SearchShopRequest {
   @Pattern(
       regexp = "^(shopId|shopName|address|phoneNumber|createdAt|updatedAt|isDeleted)$",
       message = ValidationMessage.SORT_BY_INVALID)
-  private String sortBy = "shopId";
+  private String sortBy = "shopName";
 
   private SortDirection sortDirection = SortDirection.ASC;
 

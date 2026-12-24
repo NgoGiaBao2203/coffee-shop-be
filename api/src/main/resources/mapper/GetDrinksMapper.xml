@@ -62,7 +62,9 @@
     <choose>
       <when test="sortDirection != null and sortDirection.equalsIgnoreCase('DESC')">DESC</when>
       <otherwise>ASC</otherwise>
-    </choose>
+    </choose>,
+    <!-- Tie-breaker: a unique id keeps the order the same on every page -->
+    d.drink_id
     LIMIT #{size} OFFSET #{offset}
   </select>
 

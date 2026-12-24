@@ -494,7 +494,7 @@ public class GetCategoryServiceImplTest {
     assertEquals(10, defaultReq.getSize());
     assertNull(defaultReq.getShopId());
     assertNull(defaultReq.getSearch());
-    assertEquals("drinkCategoryId", defaultReq.getSortBy());
+    assertEquals("categoryName", defaultReq.getSortBy());
     assertEquals(SortDirection.ASC, defaultReq.getSortDirection());
 
     Set<ConstraintViolation<SearchCategoriesRequest>> violations = validator.validate(defaultReq);
