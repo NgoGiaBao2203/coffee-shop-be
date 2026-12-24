@@ -30,7 +30,7 @@ public class SearchStaffsRequest {
       regexp =
           "^(profileId|email|username|fullName|phoneNumber|shopName|roleName|createdAt|updatedAt|isDeleted)$",
       message = ValidationMessage.SORT_BY_INVALID)
-  private String sortBy = "profileId";
+  private String sortBy = "fullName";
 
   private SortDirection sortDirection = SortDirection.ASC;
 
