@@ -30,7 +30,7 @@ public class SearchCategoriesRequest {
   @Pattern(
       regexp = "^(drinkCategoryId|categoryId|shopId|categoryName|isDeleted)$",
       message = ValidationMessage.SORT_BY_INVALID)
-  private String sortBy = "drinkCategoryId";
+  private String sortBy = "categoryName";
 
   private SortDirection sortDirection = SortDirection.ASC;
 

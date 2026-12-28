@@ -76,7 +76,7 @@
     #{tableId},
     #{totalAmount},
     #{status},
-    NOW(),
+    NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh',
     FALSE
     )
   </insert>

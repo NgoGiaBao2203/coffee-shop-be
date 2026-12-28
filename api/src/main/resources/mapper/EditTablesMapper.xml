@@ -12,7 +12,7 @@
     table_number = #{request.tableNumber},
     description = #{request.description},
     status = COALESCE(#{request.status}, status),
-    updated_at = CURRENT_TIMESTAMP
+    updated_at = NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh'
     WHERE table_id = #{request.tableId}
     AND shop_id = #{request.shopId}
     AND is_deleted = false
