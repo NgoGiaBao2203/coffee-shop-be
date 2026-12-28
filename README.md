@@ -217,7 +217,15 @@ The `dev` profile contains fallback database and storage values. Export the conn
 
 For local image storage, set `STORAGE_SUPABASE_ENABLED=false`. Files are written to `uploads/drinks/` relative to the application's working directory; the service returns paths such as `/uploads/drinks/<filename>`, which are served under `/api/uploads/drinks/<filename>` with the current servlet prefix. Image uploads accept `.jpg` and `.png` extensions.
 
-See [Supabase Storage Setup](api/SUPABASE_STORAGE_SETUP.md) for additional storage notes. Container configuration is in `api/Dockerfile` and `api/docker-compose.yml`:
+To set up Supabase Storage for a new project:
+
+1. In the Supabase dashboard, open **Storage** and create a bucket named `drinks` with **Public** access, so the frontend can show the images.
+2. In the Storage settings, open the S3 connection section and turn on the S3 protocol. Copy the endpoint and region from there.
+3. Create an S3 access key in the same section. Use its key ID as `SUPABASE_STORAGE_ACCESS_KEY` and its secret as `SUPABASE_STORAGE_SECRET_KEY`.
+
+The storage region may differ from the database region, and the database pooler address does not work as the storage endpoint.
+
+Container configuration is in `api/Dockerfile` and `api/docker-compose.yml`:
 
 - The Docker image runs with the `prod` profile on port `8080`; Compose maps host port `8080` to container port `8080`.
 - The image health check only tests that port `8080` accepts connections, because `/api/actuator/health` requires a login.
