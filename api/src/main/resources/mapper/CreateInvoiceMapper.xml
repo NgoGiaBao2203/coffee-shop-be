@@ -26,7 +26,7 @@
     AND dc.shop_id = #{shopId}
   </select>
 
-  <!-- 2. Check if available table belongs to shop -->
+  <!-- 2. Check if the table belongs to shop and is available (1) or reserved (3) -->
   <select id="checkTableAvailableInShop" resultType="boolean">
     SELECT EXISTS (
     SELECT 1 FROM shop_tables
@@ -34,11 +34,11 @@
     AND shop_id = #{shopId}
     AND deleted_at IS NULL
     AND is_deleted = FALSE
-    AND status = 1
+    AND status IN (1, 3)
     )
   </select>
 
-  <!-- Claim only an available table. The update also serializes competing requests. -->
+  <!-- Claim only an available or reserved table. The update also serializes competing requests. -->
   <update id="occupyTable">
     UPDATE shop_tables
     SET status = 2, updated_at = NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh'
@@ -46,7 +46,7 @@
     AND shop_id = #{shopId}
     AND deleted_at IS NULL
     AND is_deleted = FALSE
-    AND status = 1
+    AND status IN (1, 3)
     AND NOT EXISTS (
       SELECT 1 FROM invoices i
       WHERE i.table_id = #{tableId}

@@ -69,6 +69,7 @@ class GetInvoiceServiceImplTest {
     sampleInvoice.setInvoiceId(UUID.fromString("00000000-0000-0000-0000-000000000303"));
     sampleInvoice.setShopId(shopId);
     sampleInvoice.setTableId(UUID.fromString("00000000-0000-0000-0000-000000000304"));
+    sampleInvoice.setProfileId(userId);
     sampleInvoice.setStatus("0");
     sampleInvoice.setTotalAmount(new BigDecimal("50000.00"));
     var item = new InvoiceResult.InvoiceItemResult();
@@ -131,6 +132,7 @@ class GetInvoiceServiceImplTest {
     assertEquals(1, response.getItems().size());
     assertEquals("PENDING", response.getItems().get(0).getStatus());
     assertEquals(sampleInvoice.getTableId(), response.getItems().get(0).getTableId());
+    assertEquals(userId, response.getItems().get(0).getProfileId());
     assertEquals("Cà phê muối", response.getItems().get(0).getItems().get(0).getDrinkName());
     assertEquals(new BigDecimal("50000.00"), response.getItems().get(0).getTotalAmount());
     assertEquals(1, response.getPagination().getPage());

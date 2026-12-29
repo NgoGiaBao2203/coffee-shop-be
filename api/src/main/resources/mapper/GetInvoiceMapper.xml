@@ -11,6 +11,7 @@
     <result property="invoiceCode" column="invoice_code"/>
     <result property="shopId" column="shop_id" javaType="java.util.UUID"/>
     <result property="tableId" column="table_id" javaType="java.util.UUID"/>
+    <result property="profileId" column="profile_id" javaType="java.util.UUID"/>
     <result property="shopName" column="shop_name"/>
     <result property="staffName" column="staff_name"/>
     <result property="tableNumber" column="table_number"/>
@@ -109,6 +110,7 @@
     pi.invoice_code,
     pi.shop_id,
     pi.table_id,
+    pi.profile_id,
     pi.shop_name,
     pi.staff_name,
     pi.table_number,
@@ -125,6 +127,7 @@
       i.invoice_code,
       i.shop_id,
       i.table_id,
+      i.profile_id,
       s.shop_name,
       p.full_name AS staff_name,
       st.table_number,
