@@ -219,12 +219,28 @@ class ReleaseTablesServiceImplTest {
     assertEquals("Table status cannot be updated. Please reload and try again", error.getMessage());
   }
 
+  @Test
+  void process_ThrowsInvalidRequestException_WhenTableHasNoStatus_TC008() {
+    lockedTable.setStatus(null);
+    stubLockedTable(Roles.OWNER.getValue(), null);
+    stubNoUnpaidInvoices();
+    stubUpdate(0);
+
+    var error =
+        assertThrows(
+            InvalidRequestException.class,
+            () -> service.process(validRequest, Roles.OWNER.getValue(), null, profileId));
+
+    assertEquals("Table status cannot be updated. Please reload and try again", error.getMessage());
+    verify(updateTableStatusMapper).updateTableStatus(tableId, shopId, TARGET);
+  }
+
   // =========================================================================
   // SERVICE PROCESS - ABNORMAL / PENDING INVOICES
   // =========================================================================
 
   @Test
-  void process_ThrowsInvalidRequestException_WhenTableHasUnpaidInvoices_TC008() {
+  void process_ThrowsInvalidRequestException_WhenTableHasUnpaidInvoices_TC009() {
     stubLockedTable(Roles.OWNER.getValue(), null);
     when(commonMapper.hasUnpaidTableInvoices(tableId)).thenReturn(true);
 
@@ -242,7 +258,7 @@ class ReleaseTablesServiceImplTest {
   // =========================================================================
 
   @Test
-  void process_ThrowsDataAccessException_WhenLockTableFails_TC009() {
+  void process_ThrowsDataAccessException_WhenLockTableFails_TC010() {
     when(updateTableStatusMapper.lockTable(tableId, Roles.OWNER.getValue(), null))
         .thenThrow(new DataAccessException("db down") {});
 
@@ -253,7 +269,7 @@ class ReleaseTablesServiceImplTest {
   }
 
   @Test
-  void process_ThrowsDataAccessException_WhenUpdateTableStatusFails_TC010() {
+  void process_ThrowsDataAccessException_WhenUpdateTableStatusFails_TC011() {
     stubLockedTable(Roles.OWNER.getValue(), null);
     stubNoUnpaidInvoices();
     when(updateTableStatusMapper.updateTableStatus(tableId, shopId, TARGET))
@@ -269,7 +285,7 @@ class ReleaseTablesServiceImplTest {
   // =========================================================================
 
   @Test
-  void requestValidation_Success_WhenTableIdIsPresent_TC011() {
+  void requestValidation_Success_WhenTableIdIsPresent_TC012() {
     assertEquals(0, validator.validate(validRequest).size());
   }
 
@@ -278,7 +294,7 @@ class ReleaseTablesServiceImplTest {
   // =========================================================================
 
   @Test
-  void requestValidation_ReportsFieldRequired_WhenTableIdIsNull_TC012() {
+  void requestValidation_ReportsFieldRequired_WhenTableIdIsNull_TC013() {
     validRequest.setTableId(null);
 
     var violations = validator.validate(validRequest);
